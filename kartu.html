@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kartu Gantung Digital — PLN ULP Pelabuhan Ratu</title>
+  <script src="./pfa-config.js"></script>
+  <style>
+    :root { --navy:#003B73; --cyan:#00A2E9; --yel:#FFD100; --bg:#f1f5f9; }
+    * { box-sizing:border-box; }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif; margin:0; padding:14px; background:var(--bg); color:#0f172a; }
+    .wm { position:fixed; top:44%; left:50%; transform:translate(-50%,-50%) rotate(-30deg); font-size:30px; font-weight:900; color:rgba(0,59,115,0.06); white-space:nowrap; pointer-events:none; z-index:0; text-align:center; }
+    .card { position:relative; z-index:1; max-width:860px; margin:0 auto; background:#fff; border-radius:14px; box-shadow:0 8px 28px rgba(0,59,115,0.08); overflow:hidden; }
+    .topbar { background:linear-gradient(135deg,#00274D 0%,#003B73 60%,#0066B3 100%); color:#fff; padding:16px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .topbar .sub { font-size:11px; font-weight:700; color:#7DD3FC; letter-spacing:0.5px; }
+    .topbar h1 { font-size:18px; margin:2px 0 0; font-weight:800; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; padding:12px 18px; background:#f8fafc; border-bottom:1px solid #e2e8f0; justify-content:space-between; align-items:center; }
+    .btn { display:inline-flex; align-items:center; gap:6px; border:none; border-radius:8px; padding:8px 14px; font-weight:700; font-size:12px; cursor:pointer; text-decoration:none; }
+    .btn-app { background:var(--cyan); color:#fff; }
+    .btn-print { background:var(--navy); color:#fff; }
+    .body { padding:16px 18px; }
+    .meta-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; margin-bottom:16px; }
+    .meta-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; }
+    .meta-lbl { font-size:10px; color:#64748b; text-transform:uppercase; font-weight:700; }
+    .meta-val { font-size:14px; font-weight:800; color:#0f172a; margin-top:2px; word-break:break-word; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; color:#fff; }
+    .bg-ok { background:#059669; } .bg-crit { background:#dc2626; } .bg-grp { background:var(--navy); }
+    .tbl-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th { background:var(--navy); color:#fff; padding:8px 7px; text-align:left; white-space:nowrap; }
+    td { padding:7px; border-bottom:1px solid #e2e8f0; vertical-align:top; }
+    .num { text-align:right; font-variant-numeric:tabular-nums; }
+    .mono { font-family:ui-monospace,Consolas,monospace; }
+    .in { color:#047857; font-weight:700; } .out { color:#b91c1c; font-weight:700; } .sal { font-weight:800; background:#f8fafc; }
+    .foot { padding:12px 18px; font-size:10px; color:#64748b; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+    .loading { text-align:center; padding:36px 16px; color:#475569; font-size:13px; }
+    @media print { body{background:#fff;padding:0;} .card{box-shadow:none;border-radius:0;} .no-print{display:none!important;} }
+  </style>
+</head>
+<body>
+  <div class="wm">PLN ULP PELABUHAN RATU<br><span style="font-size:16px;">KARTU GANTUNG DIGITAL</span></div>
+  <div class="card">
+    <div class="topbar">
+      <div>
+        <div class="sub">PT PLN (PERSERO) • ULP PELABUHAN RATU</div>
+        <h1>Kartu Gantung Digital (Bin Card)</h1>
+      </div>
+      <div style="font-size:11px;opacity:0.9;" id="hdrTime">Mode Audit Read-Only</div>
+    </div>
+    <div class="actions no-print">
+      <a id="btnOpenApp" href="#" class="btn btn-app">📱 Buka di Aplikasi PFA</a>
+      <button type="button" class="btn btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+    </div>
+    <div class="body" id="contentArea">
+      <div class="loading">Memuat data Kartu Gantung Digital dari Supabase...</div>
+    </div>
+    <div class="foot">
+      <span>PLN Field Assistant (PFA) v2.0.29 • Dokumen Gudang Resmi</span>
+      <span>Pengembang: JODI SETIAWAN — PLN ULP Pelabuhan Ratu</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var kode = String(params.get('kode') || '').trim().toUpperCase();
+      var deepLink = 'pfa://kartu?kode=' + encodeURIComponent(kode);
+      var btnApp = document.getElementById('btnOpenApp');
+      if (btnApp) btnApp.href = deepLink;
+
+      // Auto-trigger Deep Link pada HP Android (halaman top-level tanpa iframe sandbox!)
+      if (kode && /Android/i.test(navigator.userAgent || '') && !params.get('web')) {
+        try {
+          window.location.href = deepLink;
+        } catch (e) {}
+      }
+
+      var now = new Date();
+      var hdrTime = document.getElementById('hdrTime');
+      if (hdrTime) hdrTime.textContent = 'Diakses: ' + now.toLocaleString('id-ID') + ' • Read-Only';
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+
+      function buildSupaHeaders(key) {
+        var k = String(key || '').trim();
+        var h = { apikey: k, Accept: 'application/json' };
+        if (k.indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + k;
+        return h;
+      }
+
+      async function getSupaConfig() {
+        try {
+          var cached = localStorage.getItem('pfa_supabase_cfg_v1');
+          if (cached) {
+            var p = JSON.parse(cached);
+            if (p && p.url && p.anonKey) return p;
+          }
+        } catch (e) {}
+        var gasUrl = (window.PFA_CONFIG && window.PFA_CONFIG.GAS_API_URL) ? String(window.PFA_CONFIG.GAS_API_URL).trim() : '';
+        if (!gasUrl) return null;
+        var res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'get_supabase_config' })
+        });
+        var j = await res.json();
+        if (j && j.status === 'success' && j.url && j.anonKey) {
+          var cfg = { url: j.url, anonKey: j.anonKey };
+          try { localStorage.setItem('pfa_supabase_cfg_v1', JSON.stringify(cfg)); } catch (e2) {}
+          return cfg;
+        }
+        return null;
+      }
+
+      async function loadData() {
+        var area = document.getElementById('contentArea');
+        if (!kode) {
+          area.innerHTML = '<div class="loading">Parameter <strong>kode</strong> normalisasi material tidak ditemukan pada QR.</div>';
+          return;
+        }
+        try {
+          var cfg = await getSupaConfig();
+          if (!cfg) throw new Error('Konfigurasi server belum tersedia.');
+          var base = cfg.url.replace(/\/+$/, '') + '/rest/v1/';
+          var hdr = buildSupaHeaders(cfg.anonKey);
+
+          var mRes = await fetch(base + 'master_material?kode=eq.' + encodeURIComponent(kode) + '&limit=1', { headers: hdr });
+          var mArr = await mRes.json();
+          if (!Array.isArray(mArr) || !mArr.length) {
+            area.innerHTML = '<div class="loading">Material kode <strong>' + esc(kode) + '</strong> belum tersinkron di Supabase. Silakan klik <em>Sinkron Default & Aksesoris</em> di aplikasi PFA.</div>';
+            return;
+          }
+          var it = mArr[0];
+          var stok = Number(it.stok) || 0;
+          var smin = it.stok_min != null ? Number(it.stok_min) : 5;
+
+          var rawMut = [];
+          var rRes = await fetch(base + 'rekap_material?status=eq.DISETUJUI&select=no_surat,jenis,tanggal,asal_tujuan,no_ref,items_json,op_nama,adm_waktu&limit=500', { headers: hdr });
+          var rArr = await rRes.json();
+          if (Array.isArray(rArr)) {
+            rArr.forEach(function (rr) {
+              var items = [];
+              try { items = JSON.parse(rr.items_json || '[]'); } catch (e) {}
+              items.forEach(function (x) {
+                if ((x.kode && String(x.kode).toUpperCase() === kode) || String(x.nama || '').toLowerCase() === String(it.nama || '').toLowerCase()) {
+                  var q = Number(x.qty) || 0;
+                  var jn = String(rr.jenis || 'KELUAR').toUpperCase();
+                  rawMut.push({
+                    waktu: rr.adm_waktu || rr.tanggal || '', tanggal: rr.tanggal || '',
+                    no_ref: rr.no_surat || '', jenis: jn,
+                    masuk: jn === 'MASUK' ? q : 0, keluar: jn === 'KELUAR' ? q : 0,
+                    petugas: rr.asal_tujuan || rr.op_nama || '-', catatan: x.ket || rr.no_ref || ''
+                  });
+                }
+              });
+            });
+          }
+
+          var lRes = await fetch(base + 'log_kartu_gantung?kode=eq.' + encodeURIComponent(kode) + '&select=*&limit=300', { headers: hdr });
+          var lArr = await lRes.json();
+          if (Array.isArray(lArr)) {
+            lArr.forEach(function (lr) {
+              rawMut.push({
+                waktu: lr.timestamp || '', tanggal: String(lr.timestamp || '').slice(0, 10),
+                no_ref: lr.no_ref || 'ADJ-MANUAL', jenis: lr.jenis || 'PENYESUAIAN_MANUAL',
+                masuk: Number(lr.masuk) || 0, keluar: Number(lr.keluar) || 0,
+                petugas: lr.petugas || 'Admin Gudang', catatan: lr.catatan || ''
+              });
+            });
+          }
+
+          rawMut.sort(function (a, b) { return String(a.waktu || a.tanggal).localeCompare(String(b.waktu || b.tanggal)); });
+          var net = 0;
+          rawMut.forEach(function (m) { net += (m.masuk - m.keluar); });
+          var sAwal = stok - net;
+          var mutFinal = [];
+          var run = 0;
+          if (sAwal !== 0 || rawMut.length === 0) {
+            run = sAwal;
+            mutFinal.push({ tanggal: '-', no_ref: 'SALDO-AWAL', jenis: 'SALDO AWAL', masuk: sAwal > 0 ? sAwal : 0, keluar: sAwal < 0 ? Math.abs(sAwal) : 0, saldo: run, petugas: 'Sistem Gudang', catatan: 'Saldo awal / penyesuaian sebelumnya' });
+          }
+          rawMut.forEach(function (rm) {
+            run += (rm.masuk - rm.keluar);
+            mutFinal.push({ tanggal: rm.tanggal, no_ref: rm.no_ref, jenis: rm.jenis, masuk: rm.masuk, keluar: rm.keluar, saldo: run, petugas: rm.petugas, catatan: rm.catatan });
+          });
+
+          var isCrit = stok <= smin;
+          var rowsHtml = mutFinal.map(function (m, idx) {
+            return '<tr>' +
+              '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+              '<td>' + esc(m.tanggal) + '</td>' +
+              '<td class="mono" style="font-weight:700;">' + esc(m.no_ref) + '</td>' +
+              '<td style="font-size:10px;font-weight:700;">' + esc(m.jenis) + '</td>' +
+              '<td class="num in">' + (m.masuk ? '+' + esc(m.masuk) : '-') + '</td>' +
+              '<td class="num out">' + (m.keluar ? '-' + esc(m.keluar) : '-') + '</td>' +
+              '<td class="num sal">' + esc(m.saldo) + '</td>' +
+              '<td>' + esc(m.petugas) + (m.catatan ? '<div style="font-size:10px;color:#64748b;">' + esc(m.catatan) + '</div>' : '') + '</td>' +
+            '</tr>';
+          }).join('');
+
+          area.innerHTML =
+            '<div class="meta-grid">' +
+              '<div class="meta-box" style="grid-column:span 2;"><div class="meta-lbl">Nama Material</div><div class="meta-val">' + esc(it.nama) + '</div><div style="margin-top:4px;"><span class="badge bg-grp">' + esc(it.kelompok || 'LAINNYA') + '</span> <span style="font-size:11px;color:#64748b;">' + esc(it.kategori || '') + '</span></div></div>' +
+              '<div class="meta-box"><div class="meta-lbl">Normalisasi &amp; Rak</div><div class="meta-val mono">' + esc(it.kode) + '</div><div style="font-size:11px;color:#475569;margin-top:2px;">Rak: ' + esc(it.lokasi_rak || '-') + '</div></div>' +
+              '<div class="meta-box"><div class="meta-lbl">Saldo Terkini</div><div class="meta-val" style="color:' + (isCrit ? '#dc2626' : '#059669') + ';font-size:18px;">' + esc(stok) + ' ' + esc(it.satuan || 'BH') + '</div><div style="margin-top:3px;"><span class="badge ' + (isCrit ? 'bg-crit' : 'bg-ok') + '">' + (isCrit ? 'STOK KRITIS (Min ' + smin + ')' : 'STOK AMAN (Min ' + smin + ')') + '</span></div></div>' +
+            '</div>' +
+            '<div class="tbl-wrap"><table><thead><tr><th style="text-align:center;">No</th><th>Tanggal</th><th>No. SJ / Ref</th><th>Jenis</th><th class="num">Masuk</th><th class="num">Keluar</th><th class="num">Saldo</th><th>Tujuan / Petugas</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+        } catch (err) {
+          area.innerHTML = '<div class="loading">Gagal memuat data: ' + esc(err && err.message ? err.message : String(err)) + '</div>';
+        }
+      }
+      loadData();
+    })();
+  </script>
+</body>
+</html>

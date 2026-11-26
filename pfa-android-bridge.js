@@ -379,11 +379,12 @@
       if (d.fkm) rows.push(['FKM', d.fkm]);
       if (d.petugas) rows.push(['Petugas', d.petugas]);
     } else if (action === 'simpan_p2tl') {
-      rows.push(['Kategori', d.kategori_pelanggan || d.kategori || '-']);
+      rows.push(['Kategori', d.kategori_temuan || d.kategori_pelanggan || d.kategori || '-']);
       if (d.id_pelanggan || d.idpel) rows.push(['ID Pelanggan', formatGroupedDigits(d.id_pelanggan || d.idpel)]);
       rows.push(['Nama', d.nama_pelanggan || d.nama || '-']);
-      if (d.golongan_temuan || d.kode_pelanggaran) rows.push(['Temuan / Kode', d.golongan_temuan || d.kode_pelanggaran]);
-      if (d.total_tagihan || d.tagihan_susulan) rows.push(['Estimasi TS', d.total_tagihan || d.tagihan_susulan]);
+      if (d.golongan_pelanggaran || d.golongan_temuan) rows.push(['Golongan / Jenis', (d.golongan_pelanggaran || d.golongan_temuan) + (d.jenis_temuan ? (' (' + d.jenis_temuan + ')') : '')]);
+      if (d.kwh_kedapatan) rows.push(['kWh Kedapatan', d.kwh_kedapatan + ' kWh']);
+      if (d.rupiah_ts || d.total_tagihan) rows.push(['Estimasi TS', 'Rp ' + Number(d.rupiah_ts || d.total_tagihan || 0).toLocaleString('id-ID')]);
       if (d.status_penertiban) rows.push(['Penertiban', d.status_penertiban]);
     }
     var modeLbl = isWeakSignalModeActive() ? 'Mode Sinyal Lemah' : 'Standar';
@@ -2276,13 +2277,13 @@
 (function () {
   'use strict';
 
-  var PFA_V208_VERSION = '2.0.24';
+  var PFA_V208_VERSION = '2.0.29';
   var DARK_MODE_KEY = 'pfa_dark_mode_v1';
   var RECENT_ACT_KEY = 'pfa_recent_activity_v1';
   var TTL_CACHE_PREFIX = 'pfa_ttl_cache_v1_';
   var BETA_CHANNEL_KEY = 'pfa_beta_channel_v1';
   var MUTATING_ACTIONS = ['simpan_gangguan', 'simpan_pengukuran', 'simpan_p2tl', 'ajukan_material'];
-  var CACHEABLE_ACTIONS = { get_master_kerusakan: 86400000, get_master_material: 86400000 }; // 24 jam
+  var CACHEABLE_ACTIONS = { get_master_kerusakan: 86400000 }; // Material selalu real-time (tanpa cache 24 jam)
   var CRASH_REPORTS_SENT = 0;
   var LAST_VISIBLE_TS = Date.now();
 
@@ -6383,5 +6384,372 @@
 
   window.addEventListener('load', function () {
     setTimeout(injectAdminRekapQuickTools, 1100);
+  });
+})();
+
+
+// ============================================================================
+// PFA v2.0.25: Bridge Scanner QR Dual-Mode Material + Filter & Ekspor CSV Admin Material
+// ============================================================================
+(function () {
+  window.pfaOpenBarcodeScanner = function (onScanned) {
+    if (typeof window.openBarcodeScanner !== 'function') {
+      var manual = prompt('Masukkan Kode Normalisasi / URL QR Rak:');
+      if (manual && typeof onScanned === 'function') onScanned(manual);
+      return;
+    }
+    var inp = document.getElementById('pfaMatQrBridgeInput');
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.type = 'hidden';
+      inp.id = 'pfaMatQrBridgeInput';
+      document.body.appendChild(inp);
+    }
+    inp.value = '';
+    var fired = false;
+    var handler = function () {
+      if (fired) return;
+      var val = String(inp.value || '').trim();
+      if (!val) return;
+      fired = true;
+      inp.removeEventListener('input', handler);
+      inp.removeEventListener('change', handler);
+      if (typeof onScanned === 'function') onScanned(val);
+    };
+    inp.addEventListener('input', handler);
+    inp.addEventListener('change', handler);
+    window.openBarcodeScanner('pfaMatQrBridgeInput');
+  };
+
+  function injectAdminMaterialFilterCsv() {
+    var sub = document.getElementById('adm-sub-material');
+    if (!sub || sub.querySelector('[data-pfa-mat-adm-tools]')) return;
+    var body = sub.querySelector('.card-body');
+    if (!body) return;
+    var bar = document.createElement('div');
+    bar.setAttribute('data-pfa-mat-adm-tools', '1');
+    bar.className = 'd-flex gap-2 mb-2 flex-wrap align-items-center';
+    bar.innerHTML =
+      '<input type="text" class="form-control form-control-sm" style="max-width:240px;" data-mat-adm-search placeholder="Filter tabel material / status / tujuan...">' +
+      '<button type="button" class="btn btn-sm btn-outline-success fw-semibold" data-mat-adm-csv><i class="bi bi-file-earmark-spreadsheet me-1"></i>Ekspor CSV Material</button>';
+    var firstChild = body.children[1] || body.firstChild;
+    body.insertBefore(bar, firstChild);
+
+    bar.querySelector('[data-mat-adm-search]').addEventListener('input', function () {
+      var kw = String(this.value || '').trim().toLowerCase();
+      sub.querySelectorAll('tbody tr').forEach(function (tr) {
+        tr.style.display = (!kw || String(tr.textContent || '').toLowerCase().indexOf(kw) !== -1) ? '' : 'none';
+      });
+    });
+
+    bar.querySelector('[data-mat-adm-csv]').addEventListener('click', function () {
+      var tables = sub.querySelectorAll('table');
+      var rows = [];
+      tables.forEach(function (tbl) {
+        tbl.querySelectorAll('tr').forEach(function (tr) {
+          if (tr.style.display === 'none') return;
+          var cols = Array.from(tr.querySelectorAll('th,td')).map(function (c) {
+            return '"' + String(c.innerText || c.textContent || '').replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"';
+          });
+          if (cols.length) rows.push(cols.join(','));
+        });
+      });
+      if (!rows.length) {
+        if (typeof window.showToast === 'function') window.showToast('Muat data monitoring material terlebih dahulu.', 'warning');
+        return;
+      }
+      var blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Monitoring_Material_' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (typeof window.showToast === 'function') window.showToast('CSV Monitoring Material berhasil diunduh!', 'success');
+    });
+  }
+
+  window.addEventListener('load', function () {
+    setTimeout(injectAdminMaterialFilterCsv, 1200);
+  });
+})();
+
+
+// ============================================================================
+// PFA v2.0.26: Hapus Cache Basi Material + Direct Supabase Fast-Path (<0.2 detik)
+// ============================================================================
+(function () {
+  try { localStorage.removeItem('pfa_ttl_cache_v1_get_master_material'); } catch (e) {}
+
+  var MAT_GROUP_ORDER_226 = [
+    'KABEL', 'kWh METER', 'MCB', 'CT', 'PT', 'TRAFO',
+    'ISOLATOR & PROTEKSI', 'PHBTR & KUBIKEL', 'TIANG', 'BOX APP', 'AKSESORIS', 'LAINNYA'
+  ];
+
+  function getSupaCfg226() {
+    try {
+      var raw = localStorage.getItem('pfa_supabase_cfg_v1');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.url && parsed.anonKey) return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function buildSupaHeaders226(key) {
+    var k = String(key || '').trim();
+    var h = { apikey: k, Accept: 'application/json' };
+    if (k.indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + k;
+    return h;
+  }
+
+  function getWebAppUrl226() {
+    return (window.PFA_CONFIG && window.PFA_CONFIG.GAS_API_URL) ? String(window.PFA_CONFIG.GAS_API_URL).trim() : '';
+  }
+
+  async function supaGetJson226(path) {
+    var cfg = getSupaCfg226();
+    if (!cfg || navigator.onLine === false) return null;
+    var r = await fetch(cfg.url.replace(/\/+$/, '') + '/rest/v1/' + path, {
+      method: 'GET',
+      headers: buildSupaHeaders226(cfg.anonKey)
+    });
+    if (!r.ok) return null;
+    return await r.json();
+  }
+
+  function groupRank226(g) {
+    var u = String(g || 'LAINNYA').trim().toUpperCase();
+    for (var i = 0; i < MAT_GROUP_ORDER_226.length; i++) {
+      if (MAT_GROUP_ORDER_226[i].toUpperCase() === u) return i;
+    }
+    return 99;
+  }
+
+  function installMaterialSupabaseFastPath() {
+    if (window._pfaV226MatSupaWrapped || typeof window.callApi !== 'function') return;
+    window._pfaV226MatSupaWrapped = true;
+    var origCallApi = window.callApi;
+
+    window.callApi = async function (payload) {
+      var action = payload && payload.action ? String(payload.action).trim() : '';
+      try {
+        if (action === 'get_master_material') {
+          var rows = await supaGetJson226('master_material?select=*&limit=1000');
+          if (Array.isArray(rows) && rows.length > 0) {
+            var list = rows.map(function (r) {
+              return {
+                kategori: r.kategori || '',
+                kode: r.kode || '',
+                nama: r.nama || '',
+                satuan: r.satuan || 'BH',
+                stok: Number(r.stok) || 0,
+                keterangan: r.keterangan || '',
+                kelompok: r.kelompok || 'LAINNYA',
+                urutan: Number(r.urutan) || 99,
+                stok_min: r.stok_min != null ? Number(r.stok_min) : 5,
+                lokasi_rak: r.lokasi_rak || ''
+              };
+            });
+            list.sort(function (a, b) {
+              var ga = groupRank226(a.kelompok), gb = groupRank226(b.kelompok);
+              if (ga !== gb) return ga - gb;
+              if (a.urutan !== b.urutan) return a.urutan - b.urutan;
+              return String(a.nama).localeCompare(String(b.nama));
+            });
+            return { status: 'success', data: list, groups: MAT_GROUP_ORDER_226, webAppUrl: getWebAppUrl226(), source: 'supabase' };
+          }
+        }
+
+        if (action === 'get_antrean_material') {
+          var rRows = await supaGetJson226('rekap_material?select=*&order=id.desc&limit=300');
+          if (Array.isArray(rRows) && rRows.length > 0) {
+            var wSec = 0, wAdm = 0;
+            var aList = rRows.map(function (r) {
+              if (r.status === 'MENUNGGU_SECURITY') wSec++;
+              else if (r.status === 'MENUNGGU_ADMIN_GUDANG') wAdm++;
+              var parsedItems = [];
+              try { parsedItems = JSON.parse(r.items_json || '[]'); } catch (e) {}
+              return {
+                timestamp: r.timestamp || '', no_surat: r.no_surat || '', jenis: r.jenis || 'KELUAR',
+                tanggal: r.tanggal || '', asal_tujuan: r.asal_tujuan || '', no_ref: r.no_ref || '',
+                items: parsedItems, ringkasan: r.ringkasan || '', status: r.status || '',
+                op_nama: r.op_nama || '', op_waktu: r.op_waktu || '', op_ttd: r.op_ttd || '',
+                sec_nama: r.sec_nama || '', sec_waktu: r.sec_waktu || '', sec_catatan: r.sec_catatan || '', sec_ttd: r.sec_ttd || '',
+                adm_nama: r.adm_nama || '', adm_waktu: r.adm_waktu || '', adm_catatan: r.adm_catatan || '', adm_ttd: r.adm_ttd || '',
+                stok_terupdate: r.stok_terupdate || '', foto_pengajuan: r.foto_pengajuan || '', foto_security: r.foto_security || '',
+                pdf_url: r.pdf_url || ''
+              };
+            });
+            return { status: 'success', data: aList, counts: { waitingSecurity: wSec, waitingAdmin: wAdm }, webAppUrl: getWebAppUrl226(), source: 'supabase' };
+          }
+        }
+
+        if (action === 'get_kartu_gantung' && payload.kode) {
+          var kodeQ = String(payload.kode).trim().toUpperCase();
+          var mRes = await supaGetJson226('master_material?kode=eq.' + encodeURIComponent(kodeQ) + '&limit=1');
+          if (Array.isArray(mRes) && mRes.length > 0) {
+            var it = mRes[0];
+            var itemObj = {
+              kategori: it.kategori || '', kode: it.kode, nama: it.nama, satuan: it.satuan || 'BH',
+              stok: Number(it.stok) || 0, keterangan: it.keterangan || '', kelompok: it.kelompok || 'LAINNYA',
+              urutan: Number(it.urutan) || 1, stok_min: it.stok_min != null ? Number(it.stok_min) : 5, lokasi_rak: it.lokasi_rak || ''
+            };
+            var rawMut = [];
+            var rAll = await supaGetJson226('rekap_material?status=eq.DISETUJUI&select=no_surat,jenis,tanggal,asal_tujuan,no_ref,items_json,op_nama,adm_waktu&limit=500');
+            if (Array.isArray(rAll)) {
+              rAll.forEach(function (rr) {
+                var arr = [];
+                try { arr = JSON.parse(rr.items_json || '[]'); } catch (e) {}
+                arr.forEach(function (x) {
+                  if ((x.kode && String(x.kode).toUpperCase() === kodeQ) || String(x.nama || '').toLowerCase() === String(itemObj.nama).toLowerCase()) {
+                    var q = Number(x.qty) || 0;
+                    var jn = String(rr.jenis || 'KELUAR').toUpperCase();
+                    rawMut.push({
+                      waktu: rr.adm_waktu || rr.tanggal || '', tanggal: rr.tanggal || '',
+                      no_ref: rr.no_surat || '', jenis: jn,
+                      masuk: jn === 'MASUK' ? q : 0, keluar: jn === 'KELUAR' ? q : 0,
+                      petugas: rr.asal_tujuan || rr.op_nama || '-', catatan: x.ket || rr.no_ref || ''
+                    });
+                  }
+                });
+              });
+            }
+            var lAll = await supaGetJson226('log_kartu_gantung?kode=eq.' + encodeURIComponent(kodeQ) + '&select=*&limit=300');
+            if (Array.isArray(lAll)) {
+              lAll.forEach(function (lr) {
+                rawMut.push({
+                  waktu: lr.timestamp || '', tanggal: String(lr.timestamp || '').slice(0, 10),
+                  no_ref: lr.no_ref || 'ADJ-MANUAL', jenis: lr.jenis || 'PENYESUAIAN_MANUAL',
+                  masuk: Number(lr.masuk) || 0, keluar: Number(lr.keluar) || 0,
+                  petugas: lr.petugas || 'Admin Gudang', catatan: lr.catatan || ''
+                });
+              });
+            }
+            rawMut.sort(function (a, b) { return String(a.waktu || a.tanggal).localeCompare(String(b.waktu || b.tanggal)); });
+            var net = 0;
+            rawMut.forEach(function (m) { net += (m.masuk - m.keluar); });
+            var sAwal = itemObj.stok - net;
+            var mutFinal = [];
+            var run = 0;
+            if (sAwal !== 0 || rawMut.length === 0) {
+              run = sAwal;
+              mutFinal.push({ tanggal: '-', no_ref: 'SALDO-AWAL', jenis: 'SALDO AWAL', masuk: sAwal > 0 ? sAwal : 0, keluar: sAwal < 0 ? Math.abs(sAwal) : 0, saldo: run, petugas: 'Sistem Gudang', catatan: 'Saldo awal / penyesuaian sebelumnya' });
+            }
+            rawMut.forEach(function (rm) {
+              run += (rm.masuk - rm.keluar);
+              mutFinal.push({ tanggal: rm.tanggal, no_ref: rm.no_ref, jenis: rm.jenis, masuk: rm.masuk, keluar: rm.keluar, saldo: run, petugas: rm.petugas, catatan: rm.catatan });
+            });
+            var baseUrl = getWebAppUrl226();
+            return {
+              status: 'success', item: itemObj, mutasi: mutFinal,
+              publicQrUrl: 'https://josetstwn-tech.github.io/pfa-backoffice/kartu.html?kode=' + encodeURIComponent(kodeQ),
+              webAppUrl: baseUrl, source: 'supabase'
+            };
+          }
+        }
+      } catch (eSupa) {}
+      return origCallApi(payload);
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(installMaterialSupabaseFastPath, 300); });
+  } else {
+    setTimeout(installMaterialSupabaseFastPath, 300);
+  }
+})();
+
+
+// ============================================================================
+// PFA v2.0.27: Cache DIL untuk Handoff Pengukuran->P2TL + Deep Link pfa://kartu
+// ============================================================================
+(function () {
+  var pendingDeepLinkKode = '';
+
+  function isPfaUserLoggedIn228() {
+    try { if (typeof currentUser !== 'undefined' && currentUser) return true; } catch (e) {}
+    if (window.currentUser) return true;
+    var loginSec = document.getElementById('loginSection') || document.getElementById('login-section');
+    if (loginSec && loginSec.classList.contains('d-none')) return true;
+    var appMain = document.getElementById('appMain') || document.getElementById('mainApp');
+    if (appMain && !appMain.classList.contains('d-none')) return true;
+    return false;
+  }
+
+  function openKartuByDeepLink(kode, retryCount) {
+    var clean = String(kode || '').trim().toUpperCase();
+    if (!clean) return;
+    var tries = Number(retryCount || 0);
+
+    if (!isPfaUserLoggedIn228() || typeof window.openKartuGantungModal !== 'function') {
+      if (tries < 12) {
+        setTimeout(function () { openKartuByDeepLink(clean, tries + 1); }, 300);
+        return;
+      }
+      pendingDeepLinkKode = clean;
+      if (typeof window.showToast === 'function') {
+        window.showToast('Login terlebih dahulu untuk membuka Kartu Gantung ' + clean + '.', 'info');
+      }
+      return;
+    }
+
+    pendingDeepLinkKode = '';
+    try {
+      if (typeof window.switchTab === 'function') window.switchTab('material');
+      setTimeout(function () {
+        if (typeof window.switchMatSubTab === 'function') window.switchMatSubTab('stok');
+        setTimeout(function () {
+          if (typeof window.openKartuGantungModal === 'function') window.openKartuGantungModal(clean);
+        }, 200);
+      }, 250);
+    } catch (eDl) {}
+  }
+
+  function handleDeepLinkUrl(urlStr) {
+    var u = String(urlStr || '').trim();
+    if (!u) return;
+    var m = u.match(/[?&]kode=([^&#]+)/i);
+    if (m && m[1]) openKartuByDeepLink(decodeURIComponent(m[1]));
+  }
+
+  // Listener Deep Link Capacitor (aktif setelah AndroidManifest.xml didaftarkan scheme pfa://)
+  function initPfaDeepLinkListener() {
+    try {
+      var CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+      if (CapApp && typeof CapApp.addListener === 'function') {
+        CapApp.addListener('appUrlOpen', function (ev) {
+          if (ev && ev.url) handleDeepLinkUrl(ev.url);
+        });
+      }
+      if (CapApp && typeof CapApp.getLaunchUrl === 'function') {
+        CapApp.getLaunchUrl().then(function (r) {
+          if (r && r.url) handleDeepLinkUrl(r.url);
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  // Tangkap hasil cari_pelanggan agar Pengukuran -> P2TL selalu membawa data DIL lengkap
+  function wrapCariPelangganCache227() {
+    if (window._pfaV227DilCacheWrapped || typeof window.callApi !== 'function') return;
+    window._pfaV227DilCacheWrapped = true;
+    var orig = window.callApi;
+    window.callApi = async function (payload) {
+      var res = await orig(payload);
+      if (payload && payload.action === 'cari_pelanggan' && res && res.status === 'success' && res.data) {
+        window._pfaLastDilData = res.data;
+      }
+      if (payload && payload.action === 'login' && res && res.status === 'success' && pendingDeepLinkKode) {
+        setTimeout(function () { openKartuByDeepLink(pendingDeepLinkKode); }, 900);
+      }
+      return res;
+    };
+  }
+
+  initPfaDeepLinkListener();
+  window.addEventListener('load', function () {
+    setTimeout(wrapCariPelangganCache227, 450);
   });
 })();
