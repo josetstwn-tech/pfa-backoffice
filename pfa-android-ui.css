@@ -1,0 +1,1829 @@
+/* ==========================================================================
+   PFA Android UI v2.0.8 — PLN Corporate Pro (Light & PLN Night Dark Mode)
+   Pengembang: JODI SETIAWAN — PLN ULP Pelabuhan Ratu
+   Zero-lag CSS, Android WebView scroll-safe, Tablet/Split-Screen ready
+   ========================================================================== */
+
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+
+  /* Palet Resmi PLN Corporate Pro */
+  --pln-navy: #003b73;
+  --pln-navy-deep: #002850;
+  --pln-blue: #005b9f;
+  --pln-cyan: #00a2e9;
+  --pln-yellow: #ffd100;
+  --pln-yellow-soft: #fff8d6;
+
+  /* Permukaan Mode Terang */
+  --pfa-bg: #f4f7fa;
+  --pfa-card: #ffffff;
+  --pfa-card-muted: #f8fafc;
+  --pfa-border: #e2e8f0;
+  --pfa-text: #0f172a;
+  --pfa-text-muted: #64748b;
+  --pfa-shadow: 0 4px 16px rgba(0, 59, 115, 0.06);
+  --pfa-shadow-sm: 0 2px 8px rgba(0, 59, 115, 0.05);
+}
+
+/* ==========================================================================
+   CORE ANDROID WEBVIEW SCROLL FIX & BASE ERGONOMICS
+   ========================================================================== */
+html {
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+  height: auto !important;
+  transition: font-size 0.12s ease;
+}
+
+html.pfa-font-large {
+  font-size: 18px !important;
+}
+
+body {
+  background-color: var(--pfa-bg) !important;
+  color: var(--pfa-text);
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  height: auto !important;
+  min-height: 100vh;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: calc(96px + var(--sab)) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Topbar PLN Corporate Pro */
+.topbar-pln {
+  background: linear-gradient(135deg, var(--pln-navy-deep) 0%, var(--pln-navy) 55%, #0077b6 100%) !important;
+  padding-top: calc(0.6rem + var(--sat)) !important;
+  box-shadow: 0 3px 14px rgba(0, 40, 80, 0.22);
+  border-bottom: 2px solid rgba(255, 209, 0, 0.35);
+}
+
+.badge-pln {
+  background: rgba(255, 209, 0, 0.18) !important;
+  color: var(--pln-yellow) !important;
+  border: 1px solid rgba(255, 209, 0, 0.45);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+/* ==========================================================================
+   LOGIN SCREEN — PLN CORPORATE PRO
+   ========================================================================== */
+#loginScreen {
+  padding-top: calc(1.25rem + var(--sat)) !important;
+}
+
+#loginScreen .card-modern {
+  border: 1px solid var(--pfa-border) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 18px 40px rgba(0, 59, 115, 0.14) !important;
+  background: var(--pfa-card);
+}
+
+#loginScreen .topbar-pln {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(0, 162, 233, 0.35), transparent 55%),
+    linear-gradient(155deg, #002850 0%, #003b73 52%, #0077b6 100%) !important;
+  padding-top: 2rem !important;
+  padding-bottom: 1.75rem !important;
+  border-bottom: 3px solid var(--pln-yellow);
+}
+
+#loginScreen .form-control,
+#loginScreen .input-group-text {
+  border-color: var(--pfa-border);
+  padding-top: 0.62rem;
+  padding-bottom: 0.62rem;
+}
+
+#loginScreen .input-group-text {
+  background: var(--pfa-card-muted);
+  color: var(--pln-navy);
+}
+
+#loginScreen button[type="submit"] {
+  background: linear-gradient(135deg, var(--pln-navy) 0%, var(--pln-blue) 100%) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 0.72rem 1rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 16px rgba(0, 59, 115, 0.28);
+}
+
+/* ==========================================================================
+   COMMAND PORTAL — PLN CORPORATE PRO
+   ========================================================================== */
+.pfa-portal-hero {
+  background:
+    radial-gradient(circle at 92% 12%, rgba(0, 162, 233, 0.38), transparent 50%),
+    linear-gradient(135deg, #002850 0%, #003b73 52%, #0077b6 100%);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 16px 16px 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 10px 26px rgba(0, 59, 115, 0.22);
+  position: relative;
+  overflow: hidden;
+  border-bottom: 2px solid rgba(255, 209, 0, 0.45);
+}
+
+.pfa-portal-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pfa-portal-greeting {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pfa-portal-unit-meta {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pfa-dot-sep {
+  opacity: 0.5;
+}
+
+.pfa-online-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: #86efac;
+}
+
+.pfa-online-pill.is-offline {
+  color: #fde047;
+}
+
+.pfa-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+}
+
+.pfa-online-pill.is-offline .pfa-online-dot {
+  background: #facc15;
+}
+
+.pfa-hero-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--pln-yellow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.pfa-hero-icon-btn:active {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* 3-Metric Status Strip */
+.pfa-stat-strip {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--pfa-text);
+  border-radius: 14px;
+  padding: 9px 6px;
+  box-shadow: 0 4px 12px rgba(0, 20, 45, 0.16);
+}
+
+.pfa-stat-cell {
+  flex: 1;
+  text-align: center;
+  cursor: pointer;
+  line-height: 1.15;
+  padding: 2px 4px;
+}
+
+.pfa-stat-val {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--pln-navy);
+}
+
+.pfa-stat-val.pfa-stat-ok {
+  color: #15803d;
+}
+
+.pfa-stat-val.pfa-stat-warn {
+  color: #b45309;
+}
+
+.pfa-stat-lbl {
+  display: block;
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: var(--pfa-text-muted);
+  margin-top: 2px;
+}
+
+.pfa-stat-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--pfa-border);
+}
+
+/* Quick Search Pill */
+.pfa-quick-search-wrap {
+  margin-bottom: 16px;
+}
+
+.pfa-quick-search-box {
+  display: flex;
+  align-items: center;
+  background: var(--pfa-card);
+  border: 1.5px solid var(--pfa-border);
+  border-radius: 14px;
+  padding: 4px 6px 4px 12px;
+  box-shadow: var(--pfa-shadow-sm);
+  gap: 6px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pfa-quick-search-box:focus-within {
+  border-color: var(--pln-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 162, 233, 0.14);
+}
+
+.pfa-qs-icon {
+  color: var(--pfa-text-muted);
+  font-size: 0.95rem;
+}
+
+.pfa-qs-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.88rem;
+  color: var(--pfa-text);
+  padding: 6px 2px;
+}
+
+.pfa-qs-btn {
+  border: none;
+  background: rgba(0, 91, 159, 0.08);
+  color: var(--pln-navy);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pfa-qs-scan-btn {
+  border: none;
+  background: linear-gradient(135deg, var(--pln-navy) 0%, var(--pln-cyan) 100%);
+  color: var(--pln-yellow);
+  width: 36px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+/* Section Headers */
+.pfa-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+  padding: 0 2px;
+}
+
+.pfa-section-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--pln-navy);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.pfa-section-sub {
+  font-size: 0.72rem;
+  color: var(--pfa-text-muted);
+  font-weight: 500;
+}
+
+.pfa-see-all-btn {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--pln-blue);
+}
+
+/* 4-Column Primary Squircle Dock */
+.pfa-primary-dock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pfa-dock-slot {
+  min-width: 0;
+}
+
+.pfa-dock-item {
+  background: var(--pfa-card) !important;
+  border: 1px solid var(--pfa-border) !important;
+  border-radius: 16px !important;
+  padding: 12px 4px 10px !important;
+  text-align: center;
+  box-shadow: var(--pfa-shadow-sm) !important;
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.pfa-dock-lock {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #64748b;
+  color: #ffffff;
+  font-size: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pfa-squircle {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.22rem;
+}
+
+.pfa-sq-blue {
+  background: rgba(0, 91, 159, 0.11);
+  color: var(--pln-navy);
+}
+
+.pfa-sq-cyan {
+  background: rgba(0, 162, 233, 0.14);
+  color: #0284c7;
+}
+
+.pfa-sq-gold {
+  background: rgba(255, 209, 0, 0.24);
+  color: #a16207;
+}
+
+.pfa-sq-teal {
+  background: rgba(13, 148, 136, 0.12);
+  color: #0f766e;
+}
+
+.pfa-sq-navy {
+  background: #0f172a;
+  color: var(--pln-yellow);
+}
+
+.pfa-dock-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--pfa-text);
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+/* Featured PFA AI Assistant Banner */
+.pfa-ai-banner-wrap {
+  margin-bottom: 16px;
+}
+
+.pfa-ai-banner {
+  background:
+    radial-gradient(circle at 90% 50%, rgba(0, 162, 233, 0.34), transparent 55%),
+    linear-gradient(135deg, #091a32 0%, #003b73 68%, #005b9f 100%) !important;
+  border: 1px solid rgba(0, 162, 233, 0.35) !important;
+  border-radius: 18px !important;
+  padding: 15px 16px !important;
+  color: #ffffff !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 10px 24px rgba(9, 26, 50, 0.24) !important;
+  cursor: pointer;
+}
+
+.pfa-ai-banner-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.pfa-ai-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.pfa-ai-desc {
+  font-size: 0.74rem;
+  color: rgba(226, 232, 240, 0.88);
+  margin-bottom: 10px;
+  line-height: 1.35;
+}
+
+.pfa-ai-cta {
+  display: inline-flex;
+  align-items: center;
+  background: var(--pln-yellow);
+  color: #091a32;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(255, 209, 0, 0.32);
+}
+
+.pfa-ai-emblem {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, rgba(0, 162, 233, 0.28), rgba(255, 209, 0, 0.16));
+  border: 1px solid rgba(255, 209, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.65rem;
+  color: var(--pln-yellow);
+  box-shadow: 0 0 18px rgba(0, 162, 233, 0.35);
+}
+
+/* 2x2 Utility Horizontal Grid */
+.pfa-util-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pfa-util-slot {
+  min-width: 0;
+}
+
+.pfa-util-card {
+  background: var(--pfa-card) !important;
+  border: 1px solid var(--pfa-border) !important;
+  border-radius: 15px !important;
+  padding: 12px !important;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  box-shadow: var(--pfa-shadow-sm) !important;
+  cursor: pointer;
+}
+
+.pfa-util-admin {
+  border-color: rgba(0, 59, 115, 0.28) !important;
+}
+
+.pfa-util-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.pfa-util-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.pfa-util-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--pfa-text);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pfa-util-sub {
+  font-size: 0.69rem;
+  color: var(--pfa-text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Recent Activity Card */
+.pfa-recent-card {
+  background: var(--pfa-card);
+  border: 1px solid var(--pfa-border);
+  border-radius: 15px;
+  padding: 10px 12px;
+  box-shadow: var(--pfa-shadow-sm);
+}
+
+.pfa-recent-empty {
+  font-size: 0.78rem;
+  color: var(--pfa-text-muted);
+  text-align: center;
+  padding: 6px 4px;
+}
+
+.pfa-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--pfa-border);
+  font-size: 0.78rem;
+}
+
+.pfa-recent-row:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.pfa-recent-row:first-child {
+  padding-top: 2px;
+}
+
+/* ==========================================================================
+   GENERAL CARDS, FORMS & BOTTOM NAVIGATION POLISH
+   ========================================================================== */
+.card-modern {
+  border-radius: 16px !important;
+  border: 1px solid var(--pfa-border) !important;
+  box-shadow: var(--pfa-shadow) !important;
+}
+
+.bottom-nav {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--pfa-border) !important;
+  padding-bottom: calc(5px + var(--sab)) !important;
+  box-shadow: 0 -4px 18px rgba(0, 40, 80, 0.06);
+}
+
+.bottom-nav .nav-link {
+  position: relative;
+  color: var(--pfa-text-muted) !important;
+  transition: color 0.15s ease, transform 0.1s ease;
+}
+
+.bottom-nav .nav-link.active {
+  color: var(--pln-navy) !important;
+  font-weight: 700;
+}
+
+.bottom-nav .nav-link.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 24%;
+  right: 24%;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, var(--pln-cyan), var(--pln-yellow));
+}
+
+.bottom-nav .nav-link.pfa-has-draft::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 24%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: 1.5px solid #ffffff;
+}
+
+/* Animasi perpindahan tab yang halus (GPU-friendly) */
+@keyframes pfaTabFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pfa-tab-enter {
+  animation: pfaTabFadeIn 0.16s ease-out;
+}
+
+/* Ergonomi sentuh native */
+button, .btn, .nav-link, .portal-card {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.portal-card:active:not(.portal-disabled),
+.btn:active {
+  transform: scale(0.98);
+  transition: transform 0.08s ease;
+}
+
+/* Sembunyikan menu "Pasang di Layar Utama" saat berjalan di dalam APK Android */
+body.pfa-native-apk button[onclick*="openInstallGuideModal"] {
+  display: none !important;
+}
+
+.pfa-menu-btn-wrap {
+  position: relative;
+}
+
+.pfa-menu-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid var(--pln-navy-deep);
+  pointer-events: none;
+}
+
+#pfaWeakSignalBar {
+  font-size: 0.78rem;
+}
+
+.pfa-clear-btn {
+  border-color: var(--pfa-border);
+  color: var(--pfa-text-muted);
+  padding-left: 0.55rem;
+  padding-right: 0.55rem;
+}
+
+.pfa-field-highlight {
+  outline: 2px solid #dc2626 !important;
+  outline-offset: 2px;
+  transition: outline-color 0.3s ease;
+}
+
+#pfaUndoResetBar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(74px + var(--sab));
+  z-index: 1085;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.foto-preview, .rekap-foto-img {
+  cursor: zoom-in;
+}
+
+/* Tombol AI Neon Insight di Pengukuran */
+.pfa-ai-insight-btn {
+  background: linear-gradient(135deg, var(--pln-navy) 0%, #0077b6 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 209, 0, 0.55) !important;
+  font-weight: 700 !important;
+}
+
+/* ==========================================================================
+   PLN NIGHT DARK MODE (OBSIDIAN MIDNIGHT NAVY #0B1426)
+   ========================================================================== */
+html.pfa-dark-mode {
+  --pfa-bg: #0b1426;
+  --pfa-card: #132038;
+  --pfa-card-muted: #192a46;
+  --pfa-border: #223554;
+  --pfa-text: #f1f5f9;
+  --pfa-text-muted: #94a3b8;
+  --pfa-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --pfa-shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
+}
+
+html.pfa-dark-mode body {
+  background-color: var(--pfa-bg) !important;
+  color: var(--pfa-text) !important;
+}
+
+html.pfa-dark-mode .card,
+html.pfa-dark-mode .card-modern,
+html.pfa-dark-mode .modal-content,
+html.pfa-dark-mode .dropdown-menu,
+html.pfa-dark-mode .list-group-item {
+  background-color: var(--pfa-card) !important;
+  color: var(--pfa-text) !important;
+  border-color: var(--pfa-border) !important;
+}
+
+html.pfa-dark-mode .bg-white,
+html.pfa-dark-mode .bg-light {
+  background-color: var(--pfa-card) !important;
+  color: var(--pfa-text) !important;
+}
+
+html.pfa-dark-mode .text-dark,
+html.pfa-dark-mode .pfa-section-title,
+html.pfa-dark-mode .pfa-dock-label,
+html.pfa-dark-mode .pfa-util-title {
+  color: #f8fafc !important;
+}
+
+html.pfa-dark-mode .text-muted,
+html.pfa-dark-mode .pfa-section-sub,
+html.pfa-dark-mode .pfa-util-sub,
+html.pfa-dark-mode .pfa-stat-lbl {
+  color: #94a3b8 !important;
+}
+
+html.pfa-dark-mode .pfa-stat-strip {
+  background: rgba(11, 20, 38, 0.72) !important;
+  border: 1px solid rgba(0, 180, 255, 0.22);
+}
+
+html.pfa-dark-mode .pfa-stat-val {
+  color: #38bdf8;
+}
+
+html.pfa-dark-mode .pfa-stat-val.pfa-stat-ok {
+  color: #4ade80;
+}
+
+html.pfa-dark-mode .pfa-stat-val.pfa-stat-warn {
+  color: var(--pln-yellow);
+}
+
+html.pfa-dark-mode .pfa-sq-blue {
+  background: rgba(0, 180, 255, 0.16);
+  color: #38bdf8;
+}
+
+html.pfa-dark-mode .pfa-sq-cyan {
+  background: rgba(0, 162, 233, 0.2);
+  color: #22d3ee;
+}
+
+html.pfa-dark-mode .pfa-sq-gold {
+  background: rgba(255, 209, 0, 0.18);
+  color: var(--pln-yellow);
+}
+
+html.pfa-dark-mode .pfa-sq-teal {
+  background: rgba(45, 212, 191, 0.16);
+  color: #2dd4bf;
+}
+
+html.pfa-dark-mode .pfa-sq-navy {
+  background: rgba(255, 209, 0, 0.18);
+  color: var(--pln-yellow);
+}
+
+html.pfa-dark-mode .form-control,
+html.pfa-dark-mode .form-select,
+html.pfa-dark-mode .input-group-text {
+  background-color: var(--pfa-card-muted) !important;
+  color: #f8fafc !important;
+  border-color: var(--pfa-border) !important;
+}
+
+html.pfa-dark-mode .form-control::placeholder {
+  color: #64748b !important;
+}
+
+html.pfa-dark-mode .table {
+  color: #e2e8f0 !important;
+  --bs-table-bg: transparent;
+  --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+  --bs-table-border-color: var(--pfa-border);
+}
+
+html.pfa-dark-mode .bottom-nav {
+  background: rgba(11, 20, 38, 0.96) !important;
+  border-top-color: var(--pfa-border) !important;
+}
+
+html.pfa-dark-mode .bottom-nav .nav-link.active {
+  color: #38bdf8 !important;
+}
+
+html.pfa-dark-mode .dropdown-item {
+  color: #e2e8f0 !important;
+}
+
+html.pfa-dark-mode .dropdown-item:hover,
+html.pfa-dark-mode .dropdown-item:focus {
+  background-color: var(--pfa-card-muted) !important;
+}
+
+/* ==========================================================================
+   TABLET & SPLIT-SCREEN RESPONSIVE LAYOUT
+   ========================================================================== */
+@media (min-width: 768px) {
+  #appScreen > .container {
+    max-width: 920px;
+  }
+  .pfa-primary-dock {
+    gap: 14px;
+  }
+  .pfa-dock-item {
+    padding: 16px 8px 14px !important;
+  }
+  .pfa-squircle {
+    width: 52px;
+    height: 52px;
+    font-size: 1.4rem;
+  }
+  .pfa-util-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* === v2.0.9 PORTAL POLISH === */
+/* Sembunyikan kotak sapaan putih lama v2.0.4 karena sudah menyatu di Hero Biru PLN */
+#pfaPortalGreeting {
+  display: none !important;
+}
+
+.pfa-portal-hero-top > .min-w-0 {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pfa-portal-greeting {
+  font-size: 0.98rem !important;
+  line-height: 1.25;
+}
+
+/* ==========================================================================
+   ALL-MODULE PLN CORPORATE PRO DESIGN SYSTEM (v2.0.8)
+   Berlaku seragam untuk Gangguan, Pengukuran, P2TL, KCT, Material, AI, Admin, Tutorial
+   ========================================================================== */
+
+/* Header Bar Kembali ke Portal di tiap modul */
+.app-tab > .d-flex:first-child {
+  background: var(--pfa-card);
+  border: 1px solid var(--pfa-border);
+  border-radius: 14px;
+  padding: 8px 10px;
+  margin-bottom: 12px !important;
+  box-shadow: var(--pfa-shadow-sm);
+}
+
+.app-tab > .d-flex:first-child .btn-outline-secondary {
+  border-color: rgba(0, 59, 115, 0.22);
+  color: var(--pln-navy);
+  font-weight: 700;
+  font-size: 0.78rem;
+  background: rgba(0, 162, 233, 0.08);
+  padding: 4px 12px;
+}
+
+/* Executive PLN Hero Banner untuk semua modul */
+.pfa-mod-hero {
+  background:
+    radial-gradient(circle at 92% 18%, rgba(0, 162, 233, 0.36), transparent 52%),
+    linear-gradient(135deg, #002850 0%, #003b73 56%, #0077b6 100%);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 8px 22px rgba(0, 59, 115, 0.2);
+  border-bottom: 2px solid rgba(255, 209, 0, 0.45);
+}
+
+.pfa-mod-hero-badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 209, 0, 0.18);
+  color: var(--pln-yellow);
+  border: 1px solid rgba(255, 209, 0, 0.42);
+  margin-bottom: 5px;
+}
+
+.pfa-mod-hero-title {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0;
+  color: #ffffff;
+}
+
+.pfa-mod-hero-sub {
+  font-size: 0.74rem;
+  color: rgba(226, 232, 240, 0.88);
+  margin-top: 3px;
+}
+
+.pfa-mod-hero-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 209, 0, 0.4);
+  color: var(--pln-yellow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+/* Section Title berjenjang di dalam kartu modul */
+.app-tab .section-title {
+  font-size: 0.86rem !important;
+  font-weight: 800 !important;
+  color: var(--pln-navy) !important;
+  border-left: 4px solid var(--pln-cyan);
+  padding-left: 10px;
+  margin-bottom: 12px !important;
+  letter-spacing: -0.01em;
+}
+
+/* Form Controls, Select & Input Groups lebih elegan */
+.app-tab .form-label {
+  color: var(--pfa-text);
+  font-size: 0.78rem;
+  font-weight: 700 !important;
+  margin-bottom: 4px;
+}
+
+.app-tab .form-control,
+.app-tab .form-select {
+  border-radius: 11px !important;
+  border: 1.5px solid var(--pfa-border);
+  font-size: 0.88rem;
+  padding-top: 0.52rem;
+  padding-bottom: 0.52rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.app-tab .input-group > .form-control:not(:last-child) {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.app-tab .input-group > .btn:last-child,
+.app-tab .input-group > .input-group-text:last-child {
+  border-top-right-radius: 11px !important;
+  border-bottom-right-radius: 11px !important;
+}
+
+.app-tab .input-group > .input-group-text:first-child {
+  border-top-left-radius: 11px !important;
+  border-bottom-left-radius: 11px !important;
+  background: var(--pfa-card-muted);
+  color: var(--pln-navy);
+  border: 1.5px solid var(--pfa-border);
+}
+
+.app-tab .form-control:focus,
+.app-tab .form-select:focus {
+  border-color: var(--pln-cyan) !important;
+  box-shadow: 0 0 0 3px rgba(0, 162, 233, 0.16) !important;
+}
+
+/* Tombol Utama & Sub-Navigasi Stepper */
+.app-tab .btn-primary {
+  background: linear-gradient(135deg, var(--pln-navy) 0%, var(--pln-blue) 100%) !important;
+  border: none !important;
+  border-radius: 11px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(0, 59, 115, 0.22);
+}
+
+.app-tab .btn-success {
+  border-radius: 11px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2);
+}
+
+.app-tab [id^="subnav-"] {
+  border-radius: 10px !important;
+  padding-top: 0.45rem !important;
+  padding-bottom: 0.45rem !important;
+}
+
+/* Kartu Upload Foto Modern + Lencana Centang Hijau */
+.app-tab input[type="file"].form-control {
+  border-style: dashed !important;
+  border-color: rgba(0, 162, 233, 0.55) !important;
+  background: rgba(0, 162, 233, 0.04);
+  padding: 0.5rem 0.65rem;
+}
+
+.app-tab input[type="file"].pfa-photo-filled {
+  border-style: solid !important;
+  border-color: #16a34a !important;
+  background: rgba(22, 163, 74, 0.08) !important;
+}
+
+.pfa-photo-ok-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.14);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-left: 6px;
+}
+
+/* AI Chatbot Box & Chips */
+#chatAiBox {
+  border-radius: 16px !important;
+  border: 1.5px solid var(--pfa-border) !important;
+  background: var(--pfa-card-muted) !important;
+}
+
+#tab-chatbot .btn-outline-primary.rounded-pill {
+  border-color: rgba(0, 91, 159, 0.32);
+  color: var(--pln-navy);
+  background: rgba(0, 162, 233, 0.07);
+  font-weight: 600;
+  padding: 4px 10px !important;
+}
+
+/* Tabel Rekap & Monitoring */
+.app-tab .table-responsive {
+  border-radius: 12px;
+  border: 1px solid var(--pfa-border);
+}
+
+.app-tab .table thead th {
+  background: rgba(0, 59, 115, 0.06);
+  color: var(--pln-navy);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* Dark Mode Penuh untuk Semua Modul */
+html.pfa-dark-mode .app-tab > .d-flex:first-child .btn-outline-secondary {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.32);
+  background: rgba(0, 180, 255, 0.12);
+}
+
+html.pfa-dark-mode .app-tab .section-title {
+  color: #38bdf8 !important;
+  border-left-color: var(--pln-yellow);
+}
+
+html.pfa-dark-mode .app-tab .form-label {
+  color: #e2e8f0;
+}
+
+html.pfa-dark-mode #tab-chatbot .btn-outline-primary.rounded-pill {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(0, 180, 255, 0.12);
+}
+
+html.pfa-dark-mode .app-tab .table thead th {
+  background: rgba(0, 180, 255, 0.12);
+  color: #38bdf8;
+}
+
+html.pfa-dark-mode .tut-mock-wrap {
+  background: #192a46 !important;
+  border-color: #223554 !important;
+}
+
+/* ==========================================================================
+   PFA v2.0.10 — BUGFIX & POLISH (DARK MODE BADGE, RECENT OVERFLOW, MENU RINGKAS)
+   ========================================================================== */
+
+/* Fix #2: Aktivitas Terakhir anti-luber (2 baris bersih, badge sejajar judul) */
+.pfa-recent-row {
+  display: block !important;
+  padding: 9px 2px !important;
+  overflow: hidden;
+}
+
+.pfa-recent-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.pfa-recent-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--pfa-text);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pfa-recent-badge {
+  flex-shrink: 0;
+  max-width: 118px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.64rem !important;
+  padding: 3px 8px !important;
+}
+
+.pfa-recent-detail {
+  font-size: 0.72rem;
+  color: var(--pfa-text-muted);
+  line-height: 1.32;
+  word-break: break-word;
+}
+
+/* Fix #4: Kartu Antrean Offline penuh (simetris) saat kartu Admin tersembunyi pada Petugas */
+.pfa-util-grid.pfa-util-odd #portalCard-offline {
+  grid-column: 1 / -1;
+}
+
+/* Fix #3: Kontras badge & alert di Mode Gelap (anti teks putih di latar putih) */
+html.pfa-dark-mode .badge.text-bg-light,
+html.pfa-dark-mode .badge.bg-light,
+html.pfa-dark-mode .badge.text-bg-white,
+html.pfa-dark-mode .badge.bg-white {
+  background-color: #1e3150 !important;
+  color: #e2e8f0 !important;
+  border-color: #334e75 !important;
+}
+
+html.pfa-dark-mode .badge.text-bg-light.text-dark,
+html.pfa-dark-mode .badge.bg-light.text-dark,
+html.pfa-dark-mode .badge.text-bg-light.text-muted {
+  color: #e2e8f0 !important;
+}
+
+html.pfa-dark-mode .badge.text-bg-warning {
+  background-color: rgba(255, 209, 0, 0.22) !important;
+  color: #ffd100 !important;
+  border: 1px solid rgba(255, 209, 0, 0.4);
+}
+
+html.pfa-dark-mode .alert-light,
+html.pfa-dark-mode .alert-secondary {
+  background-color: #192a46 !important;
+  color: #e2e8f0 !important;
+  border-color: #2c4368 !important;
+}
+
+html.pfa-dark-mode .alert-info {
+  background-color: rgba(0, 162, 233, 0.16) !important;
+  color: #bae6fd !important;
+  border-color: rgba(0, 180, 255, 0.35) !important;
+}
+
+html.pfa-dark-mode .alert-warning {
+  background-color: rgba(255, 209, 0, 0.14) !important;
+  color: #fef08a !important;
+  border-color: rgba(255, 209, 0, 0.35) !important;
+}
+
+html.pfa-dark-mode .btn-outline-secondary {
+  color: #cbd5e1 !important;
+  border-color: #334e75 !important;
+}
+
+/* Modal Pengaturan & Sistem */
+.pfa-settings-group {
+  background: var(--pfa-card-muted);
+  border: 1px solid var(--pfa-border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.pfa-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--pfa-border);
+  width: 100%;
+  background: transparent;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  text-align: left;
+  color: var(--pfa-text);
+  font-size: 0.84rem;
+}
+
+.pfa-settings-row:last-child {
+  border-bottom: none;
+}
+
+.pfa-settings-row:active {
+  background: rgba(0, 162, 233, 0.1);
+}
+
+/* ==========================================================================
+   PFA v2.0.12 — LOGIN EXECUTIVE FOOTER & DEEP MODULE VISUAL UPGRADE
+   ========================================================================== */
+
+/* Login Footer Copyright (seperti mockup PLN Corporate Pro) */
+.pfa-login-footer {
+  padding: 6px 8px 10px;
+  line-height: 1.45;
+}
+
+.pfa-login-ver {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--pln-navy);
+  letter-spacing: 0.02em;
+}
+
+.pfa-login-copy {
+  font-size: 0.7rem;
+  color: var(--pfa-text-muted);
+  margin-top: 2px;
+}
+
+html.pfa-dark-mode .pfa-login-ver {
+  color: #38bdf8;
+}
+
+html.pfa-dark-mode .pfa-login-copy {
+  color: #94a3b8;
+}
+
+/* A. Compact Module Back-Bar (lebih ramping & tidak makan tempat) */
+.app-tab > .d-flex:first-child {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 2px 4px !important;
+  margin-bottom: 8px !important;
+}
+
+.app-tab > .d-flex:first-child .btn-outline-secondary {
+  background: var(--pfa-card) !important;
+  border: 1px solid var(--pfa-border) !important;
+  box-shadow: var(--pfa-shadow-sm);
+  padding: 5px 13px !important;
+  font-size: 0.78rem !important;
+  color: var(--pln-navy) !important;
+}
+
+html.pfa-dark-mode .app-tab > .d-flex:first-child .btn-outline-secondary {
+  background: var(--pfa-card) !important;
+  border-color: var(--pfa-border) !important;
+  color: #38bdf8 !important;
+}
+
+/* B. Pembeda Visual Kolom Auto-Fill DIL (readonly) vs Kolom Input Petugas */
+.app-tab .form-control[readonly],
+.app-tab .form-control:disabled {
+  background-color: #eef4fa !important;
+  border-color: #d8e4f0 !important;
+  color: #1e293b !important;
+  font-weight: 600;
+}
+
+html.pfa-dark-mode .app-tab .form-control[readonly],
+html.pfa-dark-mode .app-tab .form-control:disabled {
+  background-color: #152540 !important;
+  border-color: #243b5e !important;
+  color: #cbd5e1 !important;
+}
+
+/* C. Segmented Pill Navigation Bar di Modul Pengukuran, Material & Admin */
+.app-tab .card-modern > .card-body.p-2.bg-white {
+  background: #eaf0f6 !important;
+  padding: 6px !important;
+  border-top: 1px solid var(--pfa-border);
+}
+
+html.pfa-dark-mode .app-tab .card-modern > .card-body.p-2.bg-white {
+  background: #0e1a2e !important;
+  border-top-color: var(--pfa-border);
+}
+
+.app-tab [id^="subnav-"].btn-outline-secondary {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--pfa-text-muted) !important;
+  font-weight: 600 !important;
+}
+
+.app-tab [id^="subnav-"].btn-primary {
+  background: linear-gradient(135deg, var(--pln-navy) 0%, var(--pln-blue) 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(0, 59, 115, 0.25) !important;
+}
+
+/* D. Kartu Form & Spacing Antar Seksi Lebih Rapi & Profesional */
+.app-tab .card-modern {
+  border-radius: 18px !important;
+  margin-bottom: 14px !important;
+  overflow: hidden;
+}
+
+.app-tab .section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  padding: 2px 0 8px 10px;
+  border-bottom: 1px solid var(--pfa-border);
+  margin-bottom: 14px !important;
+}
+
+/* E. Angka Pengukuran, KCT & P2TL Rata Tabular (Presisi) */
+#tab-pengukuran input[type="number"],
+#tab-pengukuran .fw-bold,
+#tab-p2tl input[type="number"],
+#tab-kct code,
+#tab-kct .fw-bold {
+  font-variant-numeric: tabular-nums;
+}
+
+/* F. Callout Hasil & Preview Foto Lebih Berkelas */
+.app-tab .alert {
+  border-radius: 14px !important;
+  border-left-width: 4px !important;
+  font-size: 0.82rem;
+}
+
+.foto-preview {
+  border-radius: 14px !important;
+  border: 2px solid var(--pfa-border);
+  box-shadow: var(--pfa-shadow-sm);
+  margin-top: 6px;
+}
+
+/* G. Radio Toggle Group (Pelanggan / Non Pelanggan di P2TL, dll.) */
+.app-tab .btn-group > .btn {
+  border-radius: 11px !important;
+  font-size: 0.82rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.app-tab .btn-group {
+  gap: 6px;
+}
+
+/* H. Tombol Simpan / Submit Utama di Bawah Modul Lebih Mantap */
+.app-tab button[type="submit"].btn-primary,
+.app-tab button[type="submit"].btn-success {
+  padding-top: 0.72rem !important;
+  padding-bottom: 0.72rem !important;
+  border-radius: 13px !important;
+  font-size: 0.92rem !important;
+  letter-spacing: 0.01em;
+}
+
+/* ==========================================================================
+   PFA v2.0.13 — REDESIGN MODUL GANGGUAN, PENGUKURAN, P2TL & SCAN BARCODE KCT
+   ========================================================================== */
+
+/* Tombol Scan Barcode/QR di Tab KCT */
+.pfa-kct-scan-btn {
+  background: linear-gradient(135deg, var(--pln-navy) 0%, var(--pln-cyan) 100%) !important;
+  color: var(--pln-yellow) !important;
+  border: none !important;
+  padding-left: 0.9rem !important;
+  padding-right: 0.9rem !important;
+  font-size: 1.05rem !important;
+}
+
+/* 3-Step Segmented Stepper (Gangguan & P2TL) */
+.pfa-stepper-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  background: #e6eef7;
+  border: 1px solid var(--pfa-border);
+  border-radius: 14px;
+  padding: 5px;
+  margin-bottom: 12px;
+}
+
+.pfa-step-btn {
+  border: none;
+  background: transparent;
+  color: var(--pfa-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 8px 4px;
+  border-radius: 10px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pfa-step-btn.active {
+  background: linear-gradient(135deg, var(--pln-navy) 0%, var(--pln-cyan) 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 59, 115, 0.24);
+}
+
+.pfa-step-nav-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  margin-bottom: 14px;
+}
+
+.pfa-step-hidden {
+  display: none !important;
+}
+
+/* Collapsible Customer DIL Summary Card */
+.pfa-dil-summary-card {
+  background: linear-gradient(135deg, rgba(0, 162, 233, 0.11) 0%, rgba(0, 59, 115, 0.06) 100%);
+  border: 1.5px solid rgba(0, 162, 233, 0.34);
+  border-radius: 15px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.pfa-dil-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pfa-dil-name {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--pln-navy);
+  line-height: 1.25;
+}
+
+.pfa-dil-meta {
+  font-size: 0.74rem;
+  color: var(--pfa-text-muted);
+  margin-top: 2px;
+}
+
+.pfa-dil-toggle-btn {
+  border: 1px solid rgba(0, 59, 115, 0.22);
+  background: var(--pfa-card);
+  color: var(--pln-navy);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* KPI Dashboard Card Besar di Modul Pengukuran */
+.pfa-kpi-dashboard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pfa-kpi-box {
+  background: var(--pfa-card);
+  border: 1.5px solid var(--pfa-border);
+  border-radius: 16px;
+  padding: 12px 10px;
+  text-align: center;
+  box-shadow: var(--pfa-shadow-sm);
+}
+
+.pfa-kpi-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--pfa-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.pfa-kpi-value {
+  font-size: 1.38rem;
+  font-weight: 900;
+  color: var(--pln-navy);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  margin: 4px 0 6px;
+}
+
+.pfa-kpi-pill {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.pfa-kpi-pill.is-ok {
+  background: rgba(22, 163, 74, 0.16);
+  color: #15803d;
+}
+
+.pfa-kpi-pill.is-warn {
+  background: rgba(234, 88, 12, 0.16);
+  color: #c2410c;
+}
+
+/* Dark Mode support untuk seluruh komponen baru v2.0.13 */
+html.pfa-dark-mode .pfa-stepper-bar {
+  background: #0e1a2e;
+  border-color: var(--pfa-border);
+}
+
+html.pfa-dark-mode .pfa-dil-summary-card {
+  background: linear-gradient(135deg, rgba(0, 180, 255, 0.14) 0%, rgba(19, 32, 56, 0.9) 100%);
+  border-color: rgba(0, 180, 255, 0.34);
+}
+
+html.pfa-dark-mode .pfa-dil-name,
+html.pfa-dark-mode .pfa-kpi-value {
+  color: #f8fafc;
+}
+
+html.pfa-dark-mode .pfa-dil-toggle-btn {
+  background: #192a46;
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+html.pfa-dark-mode .pfa-kpi-pill {
+  background: #1e3150;
+  color: #cbd5e1;
+}
+
+html.pfa-dark-mode .pfa-kpi-pill.is-ok {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+}
+
+html.pfa-dark-mode .pfa-kpi-pill.is-warn {
+  background: rgba(251, 146, 60, 0.22);
+  color: #fdba74;
+}
+
+/* ==========================================================================
+   PFA v2.0.14 — DARK MODE SUBTLE/WARNING FIX & BANNER MODE OFFLINE OTOMATIS
+   ========================================================================== */
+
+/* Banner Mode Offline Aktif */
+#pfaOfflineModeBanner {
+  background: linear-gradient(135deg, #92400e 0%, #b45309 100%);
+  color: #fffbeb;
+  border: 1px solid rgba(255, 209, 0, 0.45);
+  border-radius: 13px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(146, 64, 14, 0.25);
+}
+
+/* Fix Menyeluruh Semua Kotak *-subtle & Modal Header di Mode Gelap */
+html.pfa-dark-mode .bg-warning-subtle,
+html.pfa-dark-mode .modal-header.bg-warning-subtle {
+  background-color: #2c2410 !important;
+  color: #fef08a !important;
+  border-color: rgba(255, 209, 0, 0.38) !important;
+}
+
+html.pfa-dark-mode .bg-warning-subtle label,
+html.pfa-dark-mode .bg-warning-subtle .form-label,
+html.pfa-dark-mode .bg-warning-subtle .fw-bold,
+html.pfa-dark-mode .bg-warning-subtle .fw-semibold,
+html.pfa-dark-mode .bg-warning-subtle .modal-title,
+html.pfa-dark-mode .bg-warning-subtle .text-warning-emphasis,
+html.pfa-dark-mode .text-warning-emphasis {
+  color: #fef08a !important;
+}
+
+html.pfa-dark-mode .bg-info-subtle,
+html.pfa-dark-mode .modal-header.bg-info-subtle {
+  background-color: #102a43 !important;
+  color: #bae6fd !important;
+  border-color: rgba(0, 180, 255, 0.35) !important;
+}
+
+html.pfa-dark-mode .bg-primary-subtle,
+html.pfa-dark-mode .modal-header.bg-primary-subtle {
+  background-color: #122646 !important;
+  color: #bfdbfe !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+}
+
+html.pfa-dark-mode .bg-success-subtle,
+html.pfa-dark-mode .modal-header.bg-success-subtle {
+  background-color: #0f2d20 !important;
+  color: #bbf7d0 !important;
+  border-color: rgba(34, 197, 94, 0.35) !important;
+}
+
+html.pfa-dark-mode .bg-danger-subtle,
+html.pfa-dark-mode .modal-header.bg-danger-subtle {
+  background-color: #35141b !important;
+  color: #fecaca !important;
+  border-color: rgba(239, 68, 68, 0.38) !important;
+}
+
+html.pfa-dark-mode .bg-secondary-subtle {
+  background-color: #1b2a44 !important;
+  color: #e2e8f0 !important;
+  border-color: #2f4569 !important;
+}
+
+html.pfa-dark-mode .btn-close {
+  filter: invert(1) grayscale(100%) brightness(180%);
+}
+
+.pfa-wa-share-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(76px + var(--sab));
+  z-index: 1090;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--pfa-card);
+  color: var(--pfa-text);
+  border: 1.5px solid #22c55e;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+
+/* ==========================================================================
+   PFA v2.0.15 — DASHBOARD SALDO KWH METER POSKO YANTEK (MOCKUP EDITION)
+   ========================================================================== */
+.pfa-posko-card {
+  background: var(--pfa-card);
+  border: 1.5px solid var(--pfa-border);
+  border-radius: 15px;
+  padding: 12px 13px;
+  margin-bottom: 9px;
+  box-shadow: var(--pfa-shadow-sm);
+}
+
+.pfa-posko-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.pfa-posko-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--pln-navy);
+}
+
+html.pfa-dark-mode .pfa-posko-name {
+  color: #f8fafc;
+}
+
+.pfa-posko-meta {
+  font-size: 0.72rem;
+  color: var(--pfa-text-muted);
+  margin-bottom: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pfa-posko-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  display: flex;
+}
+
+html.pfa-dark-mode .pfa-posko-bar {
+  background: #1e3150;
+}
+
+.pfa-posko-bar-used {
+  background: linear-gradient(90deg, var(--pln-navy), var(--pln-cyan));
+}
+
+.pfa-posko-bar-retur {
+  background: #f59e0b;
+}
+
+.pfa-posko-bar-sisa {
+  background: #22c55e;
+}
+
+.pfa-anomali-box {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-left: 4px solid #ea580c;
+  border-radius: 14px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  font-size: 0.76rem;
+}
+
+html.pfa-dark-mode .pfa-anomali-box {
+  background: rgba(234, 88, 12, 0.14);
+  color: #fed7aa;
+}
+
+/* ==========================================================================
+   PFA v2.0.20 — GLOBAL ACTION LOADING OVERLAY
+   ========================================================================== */
+.pfa-action-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2050;
+  background: rgba(9, 26, 50, 0.56);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.pfa-action-loader-card {
+  background: var(--pfa-card);
+  color: var(--pfa-text);
+  border: 1px solid var(--pfa-border);
+  border-radius: 18px;
+  padding: 20px 24px;
+  text-align: center;
+  max-width: 300px;
+  width: 100%;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+}
