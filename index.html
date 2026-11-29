@@ -3,2405 +3,550 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PFA Backoffice Command Center — PLN ULP Pelabuhan Ratu</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <title>PFA Backoffice Pro v3.0 — PLN ULP Pelabuhan Ratu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    body { background: #f4f6f9; color: #0f172a; }
-    .tabular { font-variant-numeric: tabular-nums; }
-    .sb-item {
-      color: #94a3b8;
-      border-left: 2.5px solid transparent;
-      transition: all 0.14s ease;
-    }
-    .sb-item:hover { color: #f8fafc; background: rgba(255, 255, 255, 0.06); }
-    .sb-item.active {
-      color: #ffffff;
-      background: rgba(14, 165, 233, 0.16);
-      border-left-color: #38bdf8;
-      font-weight: 600;
-    }
-    .dus-slot {
-      background: linear-gradient(180deg, #fbf4e8 0%, #f0dfc2 100%);
-      border: 1px solid #d1ae7b;
-      border-radius: 7px;
-      box-shadow: 0 2px 0 #bc955e;
-    }
-    .dus-slot.eceran {
-      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
-      border-color: #d97706;
-      box-shadow: 0 2px 0 #b45309;
-    }
-    .dus-slot.highlight {
-      outline: 2.5px solid #0284c7;
-      box-shadow: 0 0 0 3px rgba(2,132,199,0.25);
-    }
-    .pallet-bar {
-      background: repeating-linear-gradient(90deg, #8b5a24 0px, #8b5a24 34px, #714518 34px, #714518 42px);
-      border-top: 2px solid #5f3811;
-      border-bottom: 3px solid #42250a;
-      border-radius: 5px;
-    }
-  </style>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
 </head>
-<body class="min-h-screen flex bg-[#f4f6f9]">
+<body class="min-h-screen">
 
-  <!-- COMPACT DARK CORPORATE SIDEBAR -->
-  <aside id="sidebarNav" class="hidden lg:flex flex-col w-56 shrink-0 bg-[#0b192c] text-slate-300 border-r border-slate-800 sticky top-0 h-screen">
-    <div class="px-4 py-3 border-b border-slate-800/90 flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shrink-0 shadow-sm">
-        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+  <!-- ==================== LOGIN GATE (100% LIVE) ==================== -->
+  <div id="boLoginGate" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background:linear-gradient(135deg,#001d35 0%,#003b73 55%,#0077a8 100%);">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-white/15 overflow-hidden">
+      <div class="p-6 text-white" style="background:linear-gradient(135deg,#002b49,#005792);">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-400 text-slate-900 font-black flex items-center justify-center text-lg shadow">⚡</div>
+          <div>
+            <div class="text-[11px] uppercase tracking-widest text-cyan-200 font-bold">Command Center v3.0</div>
+            <h1 class="text-lg font-extrabold leading-tight">PFA Backoffice Pro</h1>
+          </div>
+        </div>
+        <p class="text-xs text-sky-100 mt-3">PT PLN (Persero) ULP Pelabuhan Ratu • UP3 Sukabumi</p>
       </div>
-      <div class="min-w-0">
-        <div class="text-white font-bold text-xs tracking-wide truncate">PFA BACKOFFICE</div>
-        <div class="text-[10px] text-sky-300/80 truncate">ULP Pelabuhan Ratu</div>
-      </div>
-    </div>
-
-    <nav class="px-2 py-2 space-y-0.5 flex-1 overflow-y-auto">
-      <div class="px-2 pt-1 pb-1 text-[9.5px] font-semibold uppercase tracking-wider text-slate-500">Operasional</div>
-      <button type="button" data-page="dashboard" class="sb-item active w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2.5">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
-        <span>Dashboard Eksekutif</span>
-      </button>
-      <button type="button" data-page="p2tl" class="sb-item w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2.5">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V7l7-4z"/></svg>
-        <span>Monitoring P2TL</span>
-      </button>
-      <button type="button" data-page="gangguan" class="sb-item w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2.5">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 00-5.4 5.4l-5.6 5.6a1.5 1.5 0 102.1 2.1l5.6-5.6a4 4 0 005.4-5.4l-2.1 2.1-2.1-2.1 2.1-2.1z"/></svg>
-        <span>Ganti Meter Rusak</span>
-      </button>
-      <button type="button" data-page="pengukuran" class="sb-item w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2.5">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l4-4m-4 4a2 2 0 100-4m0 10a9 9 0 110-18 9 9 0 010 18z"/></svg>
-        <span>Pengukuran APP/CT</span>
-      </button>
-
-      <div class="px-2 pt-3 pb-1 text-[9.5px] font-semibold uppercase tracking-wider text-slate-500">Logistik &amp; Kontrol</div>
-      <button type="button" data-page="gudang" class="sb-item w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8l-9-5-9 5v8l9 5 9-5V8zm-9 5L3 8m9 5l9-5m-9 5v8"/></svg>
-          <span>Gudang Meter</span>
-        </span>
-        <span id="navBadgeGudang" class="px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold tabular">1</span>
-      </button>
-      <button type="button" data-page="surat" class="sb-item w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between">
-        <span class="flex items-center gap-2.5">
-          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l9 6 9-6M4 6h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1z"/></svg>
-          <span>Surat Masuk</span>
-        </span>
-        <span id="navBadgeSurat" class="px-1.5 py-0.2 rounded-full bg-rose-500/25 text-rose-300 text-[10px] font-bold tabular">2</span>
-      </button>
-      <button type="button" data-page="sla" class="sb-item w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2.5">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
-        <span>Radar SLA &amp; DB</span>
-      </button>
-
-      <div class="px-2 pt-3 pb-1 text-[9.5px] font-semibold uppercase tracking-wider text-slate-500">Administrasi</div>
-      <button type="button" data-page="akun" class="sb-item w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2.5">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-4-4h-1m-4 6H2v-2a4 4 0 014-4h6a4 4 0 014 4v2zM9 7a4 4 0 110 8 4 4 0 010-8zm8 0a3 3 0 110 6"/></svg>
-        <span>Akun Petugas</span>
-      </button>
-      <button type="button" data-page="dilkct" class="sb-item w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2.5">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/></svg>
-        <span>Upload DIL &amp; KCT</span>
-      </button>
-      <button type="button" data-page="audit" class="sb-item w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2.5">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v14l-4-2-3 2-3-2-4 2V6a2 2 0 012-2z"/></svg>
-        <span>Audit Log Admin</span>
-      </button>
-      <button type="button" data-page="settings" class="sb-item w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2.5">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3a1.7 1.7 0 013.4 0l.4 1.6a1.7 1.7 0 002.4 1l1.5-.8a1.7 1.7 0 012.3 2.3l-.8 1.5a1.7 1.7 0 001 2.4l1.6.4a1.7 1.7 0 010 3.4l-1.6.4a1.7 1.7 0 00-1 2.4l.8 1.5a1.7 1.7 0 01-2.3 2.3l-1.5-.8a1.7 1.7 0 00-2.4 1l-.4 1.6a1.7 1.7 0 01-3.4 0l-.4-1.6a1.7 1.7 0 00-2.4-1l-1.5.8a1.7 1.7 0 01-2.3-2.3l.8-1.5a1.7 1.7 0 00-1-2.4l-1.6-.4a1.7 1.7 0 010-3.4l1.6-.4a1.7 1.7 0 001-2.4l-.8-1.5a1.7 1.7 0 012.3-2.3l1.5.8a1.7 1.7 0 002.4-1l.4-1.6zM12 15a3 3 0 100-6 3 3 0 000 6z"/></svg>
-        <span>Setting &amp; Portable</span>
-      </button>
-    </nav>
-
-    <div class="p-3 border-t border-slate-800/90 text-[10px] text-slate-400">
-      <div class="font-semibold text-slate-200">JODI SETIAWAN</div>
-      <div class="truncate">PLN ULP Pelabuhan Ratu • v2.3</div>
-    </div>
-  </aside>
-
-  <!-- MOBILE DRAWER -->
-  <div id="mobileDrawer" class="fixed inset-0 z-50 bg-slate-950/60 hidden lg:hidden">
-    <div class="w-60 h-full bg-[#0b192c] p-3 flex flex-col gap-1 shadow-2xl overflow-y-auto">
-      <div class="flex items-center justify-between px-2 py-2 border-b border-slate-800 mb-1">
-        <span class="font-bold text-xs text-white tracking-wide">PFA BACKOFFICE</span>
-        <button id="btnCloseMobileMenu" type="button" class="text-slate-400 hover:text-white font-bold px-2">&times;</button>
-      </div>
-      <div id="mobileNavLinks" class="flex flex-col gap-0.5"></div>
+      <form id="boLoginForm" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Username Admin / SPV</label>
+          <input id="loginUser" type="text" autocomplete="username" placeholder="Masukkan username PFA" class="bo-input w-full px-3.5 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Password</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" class="bo-input w-full px-3.5 py-2.5 text-sm">
+        </div>
+        <div id="loginErrMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-lg px-3 py-2"></div>
+        <button id="btnLoginSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm shadow transition">Masuk ke Command Center</button>
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 text-center text-[11px] text-slate-500">
+          Pengembang: <strong>JODI SETIAWAN — PLN ULP Pelabuhan Ratu</strong>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- RIGHT CONTENT COLUMN -->
-  <div class="flex-1 min-w-0 flex flex-col">
-    <!-- SLIM WHITE TOPBAR -->
-    <header class="sticky top-0 z-30 bg-white border-b border-slate-200/90 px-4 py-2 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <button id="btnMobileMenu" type="button" class="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 id="topPageTitle" class="font-bold text-sm text-slate-900 truncate">Dashboard Eksekutif</h1>
-            <span id="connStatusPill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">● Live Ready</span>
+  <!-- ==================== EXECUTIVE PRESENTATION BANNER ==================== -->
+  <div id="execExitBanner" class="hidden fixed top-3 right-4 z-[90] items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-xs shadow-lg">
+    <span>Mode Presentasi Rapat</span>
+    <button id="btnExitExecMode" type="button" class="px-2 py-0.5 rounded bg-amber-400 text-slate-900 font-bold text-[11px]">Keluar (ESC)</button>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="boAppShell" class="hidden min-h-screen flex">
+    <!-- SIDEBAR -->
+    <aside id="boSidebar" class="bo-sidebar shrink-0 text-white flex flex-col justify-between min-h-screen sticky top-0 h-screen">
+      <div class="p-3 overflow-y-auto">
+        <div class="flex items-center justify-between gap-2 px-1.5 py-2 mb-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-900 font-black flex items-center justify-center shrink-0 shadow">⚡</div>
+            <div class="sb-brand-text truncate">
+              <div class="text-sm font-extrabold leading-tight">PFA Backoffice</div>
+              <div class="text-[10px] text-cyan-200 font-semibold">ULP Pelabuhan Ratu</div>
+            </div>
           </div>
-          <p class="text-[10.5px] text-slate-500 hidden sm:block truncate">PLN UID Jawa Barat • UP3 Sukabumi • ULP Pelabuhan Ratu</p>
+          <button id="btnCollapseSidebar" type="button" title="Lipat Sidebar" class="p-1.5 rounded-lg hover:bg-white/10 text-cyan-100 text-xs">⇄</button>
         </div>
-      </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnOpenBell" type="button" class="relative p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition" title="Notifikasi Admin">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/></svg>
-          <span id="bellBadge" class="absolute -top-1 -right-1 px-1 rounded-full bg-rose-600 text-white text-[9.5px] font-bold tabular">3</span>
-        </button>
-        <button id="btnOpenConfig" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.2 3.6 4 8 4s8-1.8 8-4V7M4 7c0 2.2 3.6 4 8 4s8-1.8 8-4M4 7c0-2.2 3.6-4 8-4s8 1.8 8 4"/></svg>
-          <span>Supabase</span>
-        </button>
-        <button id="btnRefreshAll" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#005792] hover:bg-[#003f6b] text-white text-xs font-semibold shadow-2xs transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 9A7 7 0 0118.4 7M18.4 15A7 7 0 015.6 17"/></svg>
-          <span class="hidden sm:inline">Refresh</span>
-        </button>
-        <span id="boUserPill" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">Admin</span>
-        <button id="boLogoutBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-2xs transition" title="Keluar / Logout">
-          <span>Logout</span>
-        </button>
-      </div>
-    </header>
+        <nav class="space-y-1 text-xs">
+          <div class="sb-section-title px-2.5 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-sky-300/75">Monitoring</div>
+          <button type="button" data-page="dashboard" class="sb-item active w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl"><span>📊</span><span class="sb-label">Dashboard Eksekutif</span></button>
+          <button type="button" data-page="map" class="sb-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl"><span>🗺️</span><span class="sb-label">Peta Sebaran GIS</span></button>
+          <button type="button" data-page="p2tl" class="sb-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl"><span>🛡️</span><span class="sb-label">Realisasi P2TL</span></button>
+          <button type="button" data-page="gangguan" class="sb-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl"><span>🔧</span><span class="sb-label">Ganti kWh Meter</span></button>
+          <button type="button" data-page="pengukuran" class="sb-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl"><span>📈</span><span class="sb-label">Pengukuran APP/CT</span></button>
 
-    <main class="flex-1 p-3.5 sm:p-4 max-w-7xl w-full mx-auto space-y-3.5">
-
-      <!-- ==================== PAGE 1: DASHBOARD EKSEKUTIF ==================== -->
-      <section id="page-dashboard" class="space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div id="dashRangeGroup" class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 shadow-2xs">
-            <button type="button" data-range="today" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600">Hari Ini</button>
-            <button type="button" data-range="7d" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600">7 Hari</button>
-            <button type="button" data-range="30d" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#005792] text-white">30 Hari</button>
-            <button type="button" data-range="all" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600">Semua</button>
-          </div>
-          <button id="btnCopyExecWa" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition">
-            <span>Salin Rekap WA</span>
+          <div class="sb-section-title px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-sky-300/75">Operasional</div>
+          <button type="button" data-page="gudang" class="sb-item w-full flex items-center justify-between px-2.5 py-2 rounded-xl">
+            <span class="flex items-center gap-2.5"><span>📦</span><span class="sb-label">Gudang Nomor Meter</span></span>
+            <span id="badgeGudang" class="hidden sb-label px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black">0</span>
           </button>
-        </div>
+          <button type="button" data-page="surat" class="sb-item w-full flex items-center justify-between px-2.5 py-2 rounded-xl">
+            <span class="flex items-center gap-2.5"><span>✉️</span><span class="sb-label">Surat Masuk Security</span></span>
+            <span id="badgeSurat" class="hidden sb-label px-1.5 py-0.5 rounded-full bg-cyan-400 text-slate-900 text-[10px] font-black">0</span>
+          </button>
+          <button type="button" data-page="sla" class="sb-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl"><span>🚨</span><span class="sb-label">Radar SLA</span></button>
 
-        <div class="grid grid-cols-2 xl:grid-cols-4 gap-2.5">
-          <div class="bg-white rounded-xl p-3 border border-slate-200/90 border-l-4 border-l-sky-600 shadow-2xs">
-            <div class="text-[11px] font-medium text-slate-500">Ganti Meter (Yantek)</div>
-            <div id="kpiDashGgn" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular">0</div>
-            <div id="kpiDashGgnSub" class="text-[10.5px] text-emerald-700 font-medium mt-0.5 truncate">0 langsung • 0 sementara</div>
-          </div>
-          <div class="bg-white rounded-xl p-3 border border-slate-200/90 border-l-4 border-l-emerald-600 shadow-2xs">
-            <div class="text-[11px] font-medium text-slate-500">Realisasi P2TL</div>
-            <div id="kpiDashP2tl" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular">0</div>
-            <div id="kpiDashP2tlSub" class="text-[10.5px] text-slate-600 font-medium mt-0.5 truncate">0 kWh • Potensi: 0</div>
-          </div>
-          <div class="bg-white rounded-xl p-3 border border-slate-200/90 border-l-4 border-l-rose-600 shadow-2xs">
-            <div class="text-[11px] font-medium text-slate-500">Total Rupiah TS</div>
-            <div id="kpiDashTs" class="text-lg sm:text-xl font-extrabold text-rose-700 mt-0.5 tabular truncate">Rp 0</div>
-            <div id="kpiDashTsSub" class="text-[10.5px] text-slate-500 mt-0.5 truncate">Realisasi pada periode</div>
-          </div>
-          <div class="bg-white rounded-xl p-3 border border-slate-200/90 border-l-4 border-l-amber-500 shadow-2xs">
-            <div class="text-[11px] font-medium text-slate-500">Stok Meter Mentah</div>
-            <div id="kpiDashGudang" class="text-xl font-extrabold text-slate-900 mt-0.5 tabular">0</div>
-            <div id="kpiDashGudangSub" class="text-[10.5px] text-amber-700 font-medium mt-0.5 truncate">Prabayar &amp; Pascabayar</div>
-          </div>
-        </div>
+          <div class="sb-section-title px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-sky-300/75">Administrasi</div>
+          <button type="button" data-page="akun" class="sb-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl"><span>👥</span><span class="sb-label">Akun Petugas</span></button>
+          <button type="button" data-page="dilkct" class="sb-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl"><span>🗄️</span><span class="sb-label">Master DIL &amp; CSV</span></button>
+          <button type="button" data-page="audit" class="sb-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl"><span>🧾</span><span class="sb-label">Log Aktivitas</span></button>
+          <button type="button" data-page="settings" class="sb-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl"><span>⚙️</span><span class="sb-label">Pengaturan &amp; Akses</span></button>
+        </nav>
+      </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-2xs">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-bold text-xs text-slate-800">Capaian P2TL per Regu (kWh Realisasi vs Potensi)</h3>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">P2TL</span>
-            </div>
-            <div class="relative h-52"><canvas id="chartP2tlRegu"></canvas></div>
+      <div class="p-3 border-t border-white/10 text-[11px]">
+        <div class="sb-footer-text mb-2">
+          <div id="boUserNama" class="font-bold truncate">Admin</div>
+          <div class="flex items-center justify-between text-[10px] text-cyan-200">
+            <span id="boUserRole">ADMIN</span>
+            <span>v3.0 Pro</span>
           </div>
-          <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-2xs">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-bold text-xs text-slate-800">Ganti Meter per Posko (Langsung vs Sementara)</h3>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">Yantek</span>
-            </div>
-            <div class="relative h-52"><canvas id="chartGgnPosko"></canvas></div>
-          </div>
+          <div class="text-[9px] text-sky-200/70 mt-1">Dev: JODI SETIAWAN</div>
         </div>
+        <button id="btnLogout" type="button" class="w-full py-1.5 rounded-lg bg-white/10 hover:bg-rose-600 text-white font-bold text-xs transition">Keluar</button>
+      </div>
+    </aside>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-2xs">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-bold text-xs text-slate-800">Antrean Tindak Lanjut Admin</h3>
-              <span class="text-[10px] text-slate-400">Approval Gudang &amp; Surat Masuk</span>
-            </div>
-            <div id="dashActionSummary" class="space-y-1.5 text-xs"></div>
-          </div>
-          <div class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-2xs">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-bold text-xs text-slate-800">Kesehatan Database Supabase</h3>
-              <span class="text-[10px] font-semibold text-emerald-700">Kuota 500 MB</span>
-            </div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-600">Terpakai: <strong id="dashDbUsed" class="text-slate-900 tabular">18.4 MB</strong></span>
-              <span class="text-emerald-700 font-semibold">Sisa: <strong id="dashDbFree" class="tabular">481.6 MB</strong></span>
-            </div>
-            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-2">
-              <div id="dashDbBar" class="h-full bg-emerald-500 rounded-full" style="width:3.7%"></div>
-            </div>
-            <div class="text-[11px] text-slate-500">Backup otomatis ke Google Sheets aktif setiap hari pukul <strong>03:00 WIB</strong>.</div>
-          </div>
+    <!-- CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- TOPBAR -->
+      <header class="bo-topbar sticky top-0 z-20 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <h2 id="boPageTitle" class="text-base font-extrabold tracking-tight">Command Center Eksekutif</h2>
+          <span id="boLastSyncLbl" class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold border border-emerald-200 dark:border-emerald-800">Live Supabase</span>
         </div>
-      </section>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="boTopbarSearchBtn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs text-slate-500 hover:border-sky-500 flex items-center gap-2">
+            <span>🔍 Cari IDPEL / Meter / Petugas...</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold">Ctrl+K</kbd>
+          </button>
+          <button id="btnExecMode" type="button" class="exec-hide px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold hover:border-sky-500" title="Mode Presentasi Rapat">🖥️ Rapat</button>
+          <button id="btnToggleTheme" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold hover:border-sky-500">🌙 Dark</button>
+          <button id="btnRefreshAll" type="button" class="px-3 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm">↻ Segarkan</button>
+          <span id="badgeBell" class="hidden px-2 py-1 rounded-full bg-rose-600 text-white text-[10px] font-black">0</span>
+        </div>
+      </header>
 
-      <!-- ==================== PAGE 2: MONITORING P2TL (RANGE TANGGAL + TAHAP + REGU) ==================== -->
-      <section id="page-p2tl" class="hidden space-y-3">
-        <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs space-y-2">
+      <!-- PAGES CONTAINER -->
+      <main class="p-4 lg:p-6 space-y-5 flex-1">
+
+        <!-- 1. DASHBOARD -->
+        <section id="page-dashboard" class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div id="p2tlRangeChips" class="flex flex-wrap gap-1">
-              <button type="button" data-prange="today" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">Hari Ini</button>
-              <button type="button" data-prange="7d" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">1 Minggu</button>
-              <button type="button" data-prange="14d" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">2 Minggu</button>
-              <button type="button" data-prange="30d" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">1 Bulan</button>
-              <button type="button" data-prange="all" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-[#005792] text-white">Semua</button>
+            <div id="dashRangeGroup" class="flex flex-wrap gap-1.5">
+              <button type="button" data-range="today" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Hari Ini</button>
+              <button type="button" data-range="7d" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">7 Hari</button>
+              <button type="button" data-range="30d" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white">30 Hari</button>
+              <button type="button" data-range="month" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Bulan Ini</button>
+              <button type="button" data-range="all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Semua</button>
             </div>
-            <button id="btnExportP2tlCsv" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Export CSV</button>
+            <button id="btnPrintExecPdf" type="button" class="exec-hide px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-sky-600 text-white text-xs font-bold hover:opacity-90">🖨️ Cetak Laporan Eksekutif (PDF)</button>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            <input id="p2tlDateFrom" type="date" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" title="Dari Tanggal">
-            <input id="p2tlDateTo" type="date" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" title="Sampai Tanggal">
-            <select id="p2tlFilterTahap" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="bo-card p-4 border-l-4 border-l-emerald-500">
+              <div class="text-[11px] font-bold uppercase text-slate-400">Realisasi P2TL (kWh)</div>
+              <div id="kpiP2tlKwh" class="text-2xl font-extrabold text-emerald-600 tabular mt-1">0 kWh</div>
+              <div id="kpiP2tlSub" class="text-[11px] text-slate-500 mt-1">-</div>
+            </div>
+            <div class="bo-card p-4 border-l-4 border-l-rose-500">
+              <div class="text-[11px] font-bold uppercase text-slate-400">Total Tagihan Susulan</div>
+              <div id="kpiP2tlRp" class="text-2xl font-extrabold text-rose-600 tabular mt-1">Rp 0</div>
+              <div class="text-[11px] text-slate-500 mt-1">Akumulasi Realisasi Periode</div>
+            </div>
+            <div class="bo-card p-4 border-l-4 border-l-sky-500">
+              <div class="text-[11px] font-bold uppercase text-slate-400">Ganti kWh Meter</div>
+              <div id="kpiGgnTotal" class="text-2xl font-extrabold text-sky-600 tabular mt-1">0 Plg</div>
+              <div id="kpiGgnSub" class="text-[11px] text-slate-500 mt-1">-</div>
+            </div>
+            <div class="bo-card p-4 border-l-4 border-l-indigo-500">
+              <div class="text-[11px] font-bold uppercase text-slate-400">Stok Gudang Tersedia</div>
+              <div id="kpiGudangTotal" class="text-2xl font-extrabold text-indigo-600 tabular mt-1">0 Unit</div>
+              <div id="kpiGudangSub" class="text-[11px] text-slate-500 mt-1">-</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bo-card p-4">
+              <div class="text-xs font-extrabold uppercase tracking-wide text-slate-500 mb-3">Capaian P2TL per Regu (kWh)</div>
+              <div class="h-64"><canvas id="chartP2tlRegu"></canvas></div>
+            </div>
+            <div class="bo-card p-4">
+              <div class="text-xs font-extrabold uppercase tracking-wide text-slate-500 mb-3">Ganti kWh Meter per Posko</div>
+              <div class="h-64"><canvas id="chartGgnPosko"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="bo-card p-4 lg:col-span-2">
+              <div class="text-xs font-extrabold uppercase tracking-wide text-slate-500 mb-2">Peringkat Regu P2TL (Berdasarkan Rupiah TS)</div>
+              <div class="overflow-x-auto">
+                <table class="bo-table w-full text-xs">
+                  <thead>
+                    <tr>
+                      <th class="px-3 py-2 text-left">Rank</th>
+                      <th class="px-3 py-2 text-left">Regu</th>
+                      <th class="px-3 py-2 text-right">Real</th>
+                      <th class="px-3 py-2 text-right">Pot</th>
+                      <th class="px-3 py-2 text-right">kWh</th>
+                      <th class="px-3 py-2 text-right">Total TS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashRankRegu"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="bo-card p-4">
+              <div class="text-xs font-extrabold uppercase tracking-wide text-slate-500 mb-2">Antrean &amp; Perhatian Cepat</div>
+              <div id="dashPendingList" class="space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. GIS MAP -->
+        <section id="page-map" class="hidden space-y-3">
+          <div class="bo-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="mapFilterGroup" class="flex flex-wrap gap-1.5">
+                <button type="button" data-mfilter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white">Semua Titik</button>
+                <button type="button" data-mfilter="p2tl_real" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">P2TL Realisasi</button>
+                <button type="button" data-mfilter="p2tl_pot" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">P2TL Potensi</button>
+                <button type="button" data-mfilter="ggn_lgsg" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Ganti Langsung</button>
+                <button type="button" data-mfilter="ggn_smnt" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Sementara / Dummy</button>
+              </div>
+              <div id="boMapStats" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+            </div>
+            <div id="boGisMap"></div>
+          </div>
+        </section>
+
+        <!-- 3. P2TL -->
+        <section id="page-p2tl" class="hidden space-y-3">
+          <div class="bo-card p-3.5 flex flex-wrap items-center gap-2">
+            <input id="p2tlDateFrom" type="date" class="bo-input px-2.5 py-1.5 text-xs">
+            <input id="p2tlDateTo" type="date" class="bo-input px-2.5 py-1.5 text-xs">
+            <select id="p2tlFilterTahap" class="bo-input px-2.5 py-1.5 text-xs font-semibold">
               <option value="ALL">Semua Tahap</option>
-              <option value="POTENSI">Potensi</option>
-              <option value="REALISASI">Realisasi</option>
+              <option value="REALISASI">REALISASI</option>
+              <option value="POTENSI">POTENSI</option>
             </select>
-            <input id="p2tlSearch" type="text" placeholder="Cari IDPEL / Nama / Regu / BA..." class="col-span-2 text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white">
+            <input id="p2tlSearch" type="text" placeholder="Cari IDPEL, nama, BA, regu..." class="bo-input px-3 py-1.5 text-xs flex-1 min-w-[180px]">
+            <button id="btnExportP2tlXlsx" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📥 Export Excel (.xlsx)</button>
           </div>
-        </div>
-
-        <div id="p2tlReguCards" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold border-b border-slate-200">
-                <tr>
-                  <th class="px-3 py-2">Tanggal</th>
-                  <th class="px-3 py-2">Tahap</th>
-                  <th class="px-3 py-2">IDPEL / Nama</th>
-                  <th class="px-3 py-2">Regu &amp; Petugas</th>
-                  <th class="px-3 py-2 text-right">kWh</th>
-                  <th class="px-3 py-2 text-right">Rupiah TS</th>
-                </tr>
-              </thead>
-              <tbody id="p2tlTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== PAGE 3: MONITORING GANTI METER (RANGE TANGGAL + STATUS TL + POSKO) ==================== -->
-      <section id="page-gangguan" class="hidden space-y-3">
-        <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div id="ggnRangeChips" class="flex flex-wrap gap-1">
-              <button type="button" data-grange="today" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">Hari Ini</button>
-              <button type="button" data-grange="7d" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">1 Minggu</button>
-              <button type="button" data-grange="14d" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">2 Minggu</button>
-              <button type="button" data-grange="30d" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">1 Bulan</button>
-              <button type="button" data-grange="all" class="px-2 py-1 rounded-md text-[11px] font-semibold bg-[#005792] text-white">Semua</button>
+          <div id="p2tlReguCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2"></div>
+          <div class="bo-card overflow-hidden">
+            <div class="bo-table-wrap">
+              <table class="bo-table w-full text-xs">
+                <thead>
+                  <tr>
+                    <th class="sortable px-3 py-2.5 text-left" data-sort-tbl="p2tl" data-sort-key="tanggal">Tanggal ↕</th>
+                    <th class="sortable px-3 py-2.5 text-left" data-sort-tbl="p2tl" data-sort-key="tahap_p2tl">Tahap ↕</th>
+                    <th class="sortable px-3 py-2.5 text-left" data-sort-tbl="p2tl" data-sort-key="nama_pelanggan">Pelanggan ↕</th>
+                    <th class="sortable px-3 py-2.5 text-left" data-sort-tbl="p2tl" data-sort-key="regu">Regu / Petugas ↕</th>
+                    <th class="sortable px-3 py-2.5 text-right" data-sort-tbl="p2tl" data-sort-key="kwh_kedapatan">kWh ↕</th>
+                    <th class="sortable px-3 py-2.5 text-right" data-sort-tbl="p2tl" data-sort-key="rupiah_ts">Tagihan TS ↕</th>
+                    <th class="px-3 py-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="p2tlTableBody"></tbody>
+              </table>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button id="btnGgnDoubleToggle" type="button" class="px-2.5 py-1 rounded-lg border border-rose-300 text-rose-700 bg-white text-xs font-semibold">Filter Double</button>
-              <button id="btnExportGgnCsv" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Export CSV</button>
-            </div>
+            <div id="p2tlPagination" class="p-3 border-t border-slate-200 dark:border-slate-800"></div>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            <input id="ggnDateFrom" type="date" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" title="Dari Tanggal">
-            <input id="ggnDateTo" type="date" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" title="Sampai Tanggal">
-            <select id="ggnFilterStatus" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+        </section>
+
+        <!-- 4. GANGGUAN / GANTI METER -->
+        <section id="page-gangguan" class="hidden space-y-3">
+          <div class="bo-card p-3.5 flex flex-wrap items-center gap-2">
+            <input id="ggnDateFrom" type="date" class="bo-input px-2.5 py-1.5 text-xs">
+            <input id="ggnDateTo" type="date" class="bo-input px-2.5 py-1.5 text-xs">
+            <select id="ggnFilterStatus" class="bo-input px-2.5 py-1.5 text-xs font-semibold">
               <option value="ALL">Semua Status TL</option>
               <option value="LANGSUNG">Diganti Langsung</option>
-              <option value="SEMENTARA">Disementarakan</option>
-              <option value="DUMMY">Meter Dummy</option>
+              <option value="SEMENTARA">Sementara</option>
+              <option value="DUMMY">Dummy</option>
             </select>
-            <input id="ggnSearch" type="text" placeholder="Cari IDPEL / Nama / Posko / Petugas..." class="col-span-2 text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white">
+            <button id="btnGgnDoubleToggle" type="button" class="px-2.5 py-1.5 rounded-lg border border-rose-300 text-rose-600 text-xs font-bold">Cek Double IDPEL</button>
+            <input id="ggnSearch" type="text" placeholder="Cari IDPEL, meter baru, pelapor..." class="bo-input px-3 py-1.5 text-xs flex-1 min-w-[180px]">
+            <button id="btnExportGgnXlsx" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📥 Export Excel (.xlsx)</button>
           </div>
-        </div>
-
-        <div id="ggnPoskoCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold border-b border-slate-200">
-                <tr>
-                  <th class="px-3 py-2">Tanggal</th>
-                  <th class="px-3 py-2">Posko</th>
-                  <th class="px-3 py-2">IDPEL / Nama</th>
-                  <th class="px-3 py-2">Status TL</th>
-                  <th class="px-3 py-2">Meter Baru</th>
-                  <th class="px-3 py-2">Petugas</th><th class="px-3 py-2 text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="ggnTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== PAGE 4: MONITORING PENGUKURAN APP/CT ==================== -->
-      <section id="page-pengukuran" class="hidden space-y-3">
-        <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="ukrDateFrom" type="date" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
-            <input id="ukrDateTo" type="date" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
-            <input id="ukrSearch" type="text" placeholder="Cari IDPEL / Nama / Petugas..." class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white w-52">
-          </div>
-          <button id="btnExportUkrCsv" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Export CSV</button>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold border-b border-slate-200">
-                <tr>
-                  <th class="px-3 py-2">Tanggal</th>
-                  <th class="px-3 py-2">IDPEL / Nama</th>
-                  <th class="px-3 py-2">Tarif / Daya</th>
-                  <th class="px-3 py-2 text-right">FKM</th>
-                  <th class="px-3 py-2 text-right">Deviasi kWh</th>
-                  <th class="px-3 py-2 text-right">Rata-rata CT</th>
-                  <th class="px-3 py-2">Petugas</th>
-                </tr>
-              </thead>
-              <tbody id="ukrTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== PAGE 5: GUDANG METER MENTAH ==================== -->
-      <section id="page-gudang" class="hidden space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="gTabPrb" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#005792] text-white">Prabayar</button>
-            <button id="gTabPsk" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600">Pascabayar</button>
-            <select id="boPaletSelect" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-800"><option value="PALET 1">PALET 1</option></select>
-            <button id="boAddPaletBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-dashed border-sky-500 text-sky-700 bg-sky-50 text-xs font-bold">+ Palet</button>
-            <div class="inline-flex items-center rounded-lg border border-slate-300 bg-white text-xs overflow-hidden">
-              <button id="boColDec" type="button" class="px-2 py-1.5 bg-slate-50 hover:bg-slate-100 font-bold">-</button>
-              <span id="boColLbl" class="px-2 font-bold text-slate-700">5 Kol</span>
-              <button id="boColInc" type="button" class="px-2 py-1.5 bg-slate-50 hover:bg-slate-100 font-bold">+</button>
+          <div id="ggnPoskoCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2"></div>
+          <div class="bo-card overflow-hidden">
+            <div class="bo-table-wrap">
+              <table class="bo-table w-full text-xs">
+                <thead>
+                  <tr>
+                    <th class="sortable px-3 py-2.5 text-left" data-sort-tbl="ggn" data-sort-key="tanggal">Tanggal ↕</th>
+                    <th class="sortable px-3 py-2.5 text-left" data-sort-tbl="ggn" data-sort-key="posko">Posko ↕</th>
+                    <th class="sortable px-3 py-2.5 text-left" data-sort-tbl="ggn" data-sort-key="nama_pelanggan">Pelanggan ↕</th>
+                    <th class="sortable px-3 py-2.5 text-left" data-sort-tbl="ggn" data-sort-key="status_tl">Status TL ↕</th>
+                    <th class="px-3 py-2.5 text-left">Meter Baru</th>
+                    <th class="px-3 py-2.5 text-left">Pelapor</th>
+                    <th class="px-3 py-2.5 text-left">Petugas</th>
+                    <th class="px-3 py-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="ggnTableBody"></tbody>
+              </table>
             </div>
-            <div class="inline-flex items-center rounded-lg border border-slate-300 bg-white text-xs overflow-hidden">
-              <button id="boLayDec" type="button" class="px-2 py-1.5 bg-slate-50 hover:bg-slate-100 font-bold">-</button>
-              <span id="boLayLbl" class="px-2 font-bold text-slate-700">5 Lps</span>
-              <button id="boLayInc" type="button" class="px-2 py-1.5 bg-slate-50 hover:bg-slate-100 font-bold">+</button>
+            <div id="ggnPagination" class="p-3 border-t border-slate-200 dark:border-slate-800"></div>
+          </div>
+        </section>
+
+        <!-- 5. PENGUKURAN -->
+        <section id="page-pengukuran" class="hidden space-y-3">
+          <div class="bo-card p-3.5 flex flex-wrap items-center gap-2">
+            <input id="ukrSearch" type="text" placeholder="Cari IDPEL, nama pelanggan, petugas..." class="bo-input px-3 py-1.5 text-xs flex-1">
+            <button id="btnExportUkrXlsx" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📥 Export Excel (.xlsx)</button>
+          </div>
+          <div class="bo-card overflow-hidden">
+            <div class="bo-table-wrap">
+              <table class="bo-table w-full text-xs">
+                <thead>
+                  <tr>
+                    <th class="px-3 py-2.5 text-left">Tanggal</th>
+                    <th class="px-3 py-2.5 text-left">Pelanggan</th>
+                    <th class="px-3 py-2.5 text-left">Tarif/Daya</th>
+                    <th class="px-3 py-2.5 text-right">FKM</th>
+                    <th class="px-3 py-2.5 text-right">Deviasi kWh</th>
+                    <th class="px-3 py-2.5 text-right">Rata CT</th>
+                    <th class="px-3 py-2.5 text-left">Petugas</th>
+                    <th class="px-3 py-2.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="ukrTableBody"></tbody>
+              </table>
             </div>
+            <div id="ukrPagination" class="p-3 border-t border-slate-200 dark:border-slate-800"></div>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <input id="gudangFindInput" type="text" placeholder="Cari &amp; sorot No. Dus / Nomet..." class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white w-48">
-            <button id="boBtnInsertNomet" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">+ Insert Nomet</button>
-            <button id="boBtnExportGudangCsv" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Export CSV</button>
-          </div>
-        </div>
-        <div id="boFasaFilterRow" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+        </section>
 
-        <div class="bg-white rounded-xl p-3 border border-amber-200 shadow-2xs">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="font-bold text-xs text-amber-900">Antrean Approval Pengeluaran Meter Mentah (Wajib Approve Admin)</h3>
-            <span id="approvalPendingBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">0 menunggu</span>
-          </div>
-          <div id="approvalQueueList" class="space-y-1.5"></div>
-        </div>
-
-        <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-slate-700">Peta Palet Koordinat Tetap (Slot Tengah Kosong Tidak Menggeser Samping)</span>
-            <span id="boPalletInfo" class="text-[11px] font-semibold text-slate-500 tabular">0 dus</span>
-          </div>
-          <div class="overflow-x-auto bg-slate-100/90 rounded-lg p-2.5 border border-slate-200">
-            <div id="boPalletWrap" class="space-y-1.5 min-w-[620px]"></div>
-            <div class="pallet-bar mt-2 py-1 px-3 text-[9.5px] font-bold text-amber-100 flex justify-between min-w-[620px]">
-              <span>ALAS PALET GUDANG (LAPIS 1 TERISI PENUH DULU)</span>
-              <span>KOORDINAT TETAP</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== PAGE 6: SURAT MASUK SECURITY ==================== -->
-      <section id="page-surat" class="hidden space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <p class="text-xs text-slate-500">Surat masuk dari Security otomatis memicu Lonceng Admin untuk verifikasi &amp; disposisi.</p>
-          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">Mode Live Supabase</span>
-        </div>
-        <div id="suratListWrap" class="space-y-2"></div>
-      </section>
-
-      <!-- ==================== PAGE 7: RADAR SLA & DATABASE ==================== -->
-      <section id="page-sla" class="hidden space-y-3">
-        <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-2xs">
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="font-bold text-xs text-slate-800">Kapasitas Database Supabase (Kuota Free Tier 500 MB)</div>
-            <span id="dbHealthBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">● Sehat</span>
-          </div>
-          <div class="flex justify-between text-xs mb-1">
-            <span>Terpakai: <strong id="dbUsedText" class="tabular">18.4 MB</strong> / 500 MB</span>
-            <span class="text-emerald-700 font-semibold">Sisa: <span id="dbFreeText" class="tabular">481.6 MB (96.3%)</span></span>
-          </div>
-          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-            <div id="dbUsedBar" class="h-full bg-emerald-500 rounded-full" style="width:3.7%"></div>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div class="bg-white rounded-xl p-3.5 border border-rose-200 shadow-2xs">
-            <h3 class="font-bold text-xs text-rose-700 mb-2">Meter Disementarakan / Dummy &ge; 3 Hari</h3>
-            <div id="slaDummyList" class="space-y-1.5 text-xs"></div>
-          </div>
-          <div class="bg-white rounded-xl p-3.5 border border-amber-200 shadow-2xs">
-            <h3 class="font-bold text-xs text-amber-800 mb-2">Potensi P2TL &ge; 7 Hari Belum Realisasi</h3>
-            <div id="slaP2tlList" class="space-y-1.5 text-xs"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== PAGE 8: MANAJEMEN AKUN PETUGAS ==================== -->
-      <section id="page-akun" class="hidden space-y-3">
-        <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-2xs">
-          <div class="font-bold text-xs text-slate-800 mb-2">Tambah Akun Petugas Baru (Otomatis Sinkron Supabase)</div>
-          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
-            <input id="boNewUser" type="text" placeholder="Username" class="px-2.5 py-1.5 rounded-lg border border-slate-300 uppercase">
-            <input id="boNewNama" type="text" placeholder="Nama Lengkap" class="px-2.5 py-1.5 rounded-lg border border-slate-300 uppercase">
-            <input id="boNewPass" type="password" placeholder="Password" class="px-2.5 py-1.5 rounded-lg border border-slate-300">
-            <select id="boNewRole" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
-              <option value="Petugas Yantek">Petugas Yantek</option>
-              <option value="Petugas P2TL">Petugas P2TL</option>
-              <option value="Operator Material">Operator Gudang</option>
-              <option value="Security">Security</option>
-              <option value="ADMIN">ADMIN</option>
-            </select>
-            <input id="boNewRegu" type="text" placeholder="Regu / Posko" class="px-2.5 py-1.5 rounded-lg border border-slate-300 uppercase">
-            <button id="btnBoAddUser" type="button" class="px-3 py-1.5 rounded-lg bg-[#005792] hover:bg-[#003f6b] text-white font-bold">+ Tambah</button>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
-          <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-            <input id="boUserSearch" type="text" placeholder="Cari Username / Nama / Regu..." class="text-xs px-2.5 py-1 rounded-lg border border-slate-300 bg-white w-56">
-            <span id="boUserCount" class="text-[11px] font-semibold text-slate-500 tabular">0 akun</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold border-b border-slate-200">
-                <tr>
-                  <th class="px-3 py-2">Username</th>
-                  <th class="px-3 py-2">Nama</th>
-                  <th class="px-3 py-2">Role</th>
-                  <th class="px-3 py-2">Regu / Posko</th>
-                  <th class="px-3 py-2">Status</th>
-                  <th class="px-3 py-2 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="boUsersTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== PAGE 9: UPLOAD MASTER DIL & KCT CSV ==================== -->
-      <section id="page-dilkct" class="hidden space-y-3">
-        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs max-w-2xl space-y-3 text-xs">
-          <div>
-            <h3 class="font-bold text-sm text-slate-900">Upload Massal Master DIL &amp; KCT ke Supabase (Mode Upsert)</h3>
-            <p class="text-slate-500 mt-0.5">Unggah file CSV (UTF-8) dari PC untuk memperbarui database pelanggan &amp; KCT secara cepat tanpa batas waktu Apps Script.</p>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Target Tabel Supabase</label>
-              <select id="csvTargetSel" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold">
-                <option value="master_dil">Master DIL (Pelanggan)</option>
-                <option value="master_kct">Master KCT (Gabungan Semua ULP)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Pilih File CSV (.csv)</label>
-              <input id="csvFileInput" type="file" accept=".csv,text/csv" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
-            </div>
-          </div>
-          <div id="csvProgressWrap" class="hidden space-y-1">
-            <div class="flex justify-between text-[11px] font-semibold">
-              <span id="csvProgLabel">Memproses...</span>
-              <span id="csvProgPct" class="tabular">0%</span>
-            </div>
-            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div id="csvProgBar" class="h-full bg-[#005792] rounded-full transition-all" style="width:0%"></div>
-            </div>
-          </div>
-          <button id="btnRunCsvUpload" type="button" class="px-4 py-2 rounded-lg bg-[#005792] hover:bg-[#003f6b] text-white font-bold">Mulai Upload &amp; Upsert CSV</button>
-        </div>
-      </section>
-
-      <!-- ==================== PAGE 10: AUDIT LOG ADMIN ==================== -->
-      <section id="page-audit" class="hidden space-y-3">
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
-          <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-            <input id="auditSearch" type="text" placeholder="Cari Admin / Aksi / Target..." class="text-xs px-2.5 py-1 rounded-lg border border-slate-300 bg-white w-60">
-            <span id="auditCountBadge" class="text-[11px] font-semibold text-slate-500 tabular">0 log</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold border-b border-slate-200">
-                <tr>
-                  <th class="px-3 py-2">Waktu</th>
-                  <th class="px-3 py-2">Admin</th>
-                  <th class="px-3 py-2">Aksi</th>
-                  <th class="px-3 py-2">Modul</th>
-                  <th class="px-3 py-2">Target</th>
-                  <th class="px-3 py-2">Detail / Alasan</th>
-                </tr>
-              </thead>
-              <tbody id="auditTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== PAGE 11: SETTING WEB/APLIKASI & PORTABLE CONFIG ==================== -->
-      <section id="page-settings" class="hidden space-y-3">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
-          <!-- Kontrol Rilis OTA -->
-          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h3 class="font-bold text-slate-900">Kontrol Rilis OTA Android (Beta vs Produksi)</h3>
-              <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-bold text-[10px]">GitHub pfa-ota</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">Versi Produksi (Semua Petugas)</label>
-                <input id="setProdVer" type="text" value="2.0.43" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono">
+        <!-- 6. GUDANG NOMOR METER -->
+        <section id="page-gudang" class="hidden space-y-4">
+          <div id="gudangSummaryBar" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div class="bo-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 flex-1">
+                <select id="gudangFilterJenis" class="bo-input px-2.5 py-1.5 text-xs font-semibold">
+                  <option value="ALL">Semua Jenis</option>
+                  <option value="PRABAYAR">Prabayar</option>
+                  <option value="PASCABAYAR">Pascabayar</option>
+                </select>
+                <input id="gudangSearch" type="text" placeholder="Cari No. Meter, No. Dus, Palet..." class="bo-input px-3 py-1.5 text-xs flex-1 min-w-[200px]">
               </div>
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">Versi Kanal Beta (Admin)</label>
-                <input id="setBetaVer" type="text" value="2.4.1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono">
-              </div>
+              <button id="btnOpenInsDus" type="button" class="px-3.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">+ Input Dus / OCR dari PC</button>
             </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">URL Bundle Beta ZIP</label>
-              <input id="setBetaUrl" type="text" value="https://raw.githubusercontent.com/josetstwn-tech/pfa-ota/main/pfa-ota-v2.4.1.zip" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-[11px]">
-            </div>
-            <div class="flex gap-2 pt-1">
-              <button id="btnSaveOtaCfg" type="button" class="flex-1 py-2 rounded-lg bg-[#005792] text-white font-bold">Simpan Versi</button>
-              <button id="btnPromoteBeta" type="button" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Promosikan Beta &rarr; Produksi</button>
-            </div>
-          </div>
-
-          <!-- Konfigurasi Portable & Trigger -->
-          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs space-y-3">
-            <h3 class="font-bold text-slate-900">Konfigurasi Portable (.json) &amp; Otomatisasi</h3>
-            <p class="text-slate-500 text-[11px]">Ekspor pengaturan koneksi (Supabase URL, GAS WebApp URL, &amp; preferensi) menjadi 1 file portable agar Backoffice siap langsung jalan di PC kantor lain.</p>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">URL GAS WebApp Endpoint</label>
-              <input id="setGasUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-[11px]">
-            </div>
-            <div class="flex gap-2">
-              <button id="btnExportPortable" type="button" class="flex-1 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold">Unduh Config Portable (.json)</button>
-              <label class="flex-1 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-center cursor-pointer">
-                Impor Config (.json)
-                <input id="impPortableFile" type="file" accept=".json,application/json" class="hidden">
-              </label>
-            </div>
-            <div class="pt-2 border-t border-slate-100 space-y-2">
-              <label class="flex items-center justify-between cursor-pointer">
-                <span class="font-semibold text-slate-700">Trigger Backup Otomatis (Supabase &rarr; Sheets 03:00 WIB)</span>
-                <input id="chkTrig03" type="checkbox" checked class="w-4 h-4 accent-[#005792]">
-              </label>
-              <label class="flex items-center justify-between cursor-pointer">
-                <span class="font-semibold text-slate-700">Trigger Rekap Harian Pimpinan (17:00 WIB)</span>
-                <input id="chkTrig17" type="checkbox" checked class="w-4 h-4 accent-[#005792]">
-              </label>
+            <div class="bo-table-wrap">
+              <table class="bo-table w-full text-xs">
+                <thead>
+                  <tr>
+                    <th class="px-3 py-2 text-left">No. Meter</th>
+                    <th class="px-3 py-2 text-left">No. Dus</th>
+                    <th class="px-3 py-2 text-left">Lokasi Palet</th>
+                    <th class="px-3 py-2 text-left">Jenis &amp; Fasa</th>
+                    <th class="px-3 py-2 text-left">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="gudangTableBody"></tbody>
+              </table>
             </div>
           </div>
-        </div>
+          <div class="bo-card p-4">
+            <div class="text-xs font-extrabold uppercase tracking-wide text-slate-500 mb-3">Antrean Pengajuan Penarikan Meter Posko</div>
+            <div id="gudangApprovalList" class="space-y-2"></div>
+          </div>
+        </section>
 
-        <!-- SUPER PANEL v2.4.1: MATRIKS HAK AKSES MODUL & BACKUP 1-ARAH -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
-          <div class="lg:col-span-2 bg-white rounded-xl p-4 border border-slate-200 shadow-2xs space-y-2.5">
+        <!-- 7. SURAT MASUK -->
+        <section id="page-surat" class="hidden space-y-3">
+          <div id="suratListWrap" class="space-y-2.5"></div>
+        </section>
+
+        <!-- 8. RADAR SLA -->
+        <section id="page-sla" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bo-card p-4">
+            <div class="text-xs font-extrabold uppercase tracking-wide text-rose-600 mb-3">Meter Sementara / Dummy Menunggu Permanen</div>
+            <div id="slaDummyList" class="space-y-2 max-h-[65vh] overflow-y-auto"></div>
+          </div>
+          <div class="bo-card p-4">
+            <div class="text-xs font-extrabold uppercase tracking-wide text-amber-600 mb-3">Temuan P2TL Potensi Menunggu Realisasi</div>
+            <div id="slaP2tlList" class="space-y-2 max-h-[65vh] overflow-y-auto"></div>
+          </div>
+        </section>
+
+        <!-- 9. AKUN PETUGAS -->
+        <section id="page-akun" class="hidden space-y-3">
+          <div class="bo-card p-3.5">
+            <input id="akunSearch" type="text" placeholder="Cari username, nama petugas, role, atau regu..." class="bo-input px-3 py-1.5 text-xs w-full max-w-md">
+          </div>
+          <div class="bo-card overflow-hidden">
+            <div class="bo-table-wrap">
+              <table class="bo-table w-full text-xs">
+                <thead>
+                  <tr>
+                    <th class="px-3 py-2.5 text-left">Username</th>
+                    <th class="px-3 py-2.5 text-left">Nama Petugas</th>
+                    <th class="px-3 py-2.5 text-left">Role</th>
+                    <th class="px-3 py-2.5 text-left">Regu / Posko</th>
+                    <th class="px-3 py-2.5 text-left">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="boUsersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. MASTER DIL / KCT & CSV PREVIEW -->
+        <section id="page-dilkct" class="hidden space-y-4">
+          <div id="dilDbStatsCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div class="bo-card p-5 space-y-3">
+            <div class="text-sm font-extrabold">Pratinjau &amp; Validasi File CSV Master DIL / Tagihan 6 Bulan</div>
+            <p class="text-xs text-slate-500">Pilih file CSV dari AP2T/DIL untuk memeriksa struktur kolom sebelum diimpor ke Supabase (siap untuk integrasi rumus P2TL K2).</p>
+            <input id="dilCsvPreviewInput" type="file" accept=".csv,text/csv" class="text-xs">
+            <div id="dilCsvPreviewBox"></div>
+          </div>
+        </section>
+
+        <!-- 11. AUDIT LOG -->
+        <section id="page-audit" class="hidden">
+          <div class="bo-card overflow-hidden">
+            <table class="bo-table w-full text-xs">
+              <thead>
+                <tr>
+                  <th class="px-3 py-2.5 text-left">Waktu</th>
+                  <th class="px-3 py-2.5 text-left">Aksi</th>
+                  <th class="px-3 py-2.5 text-left">Modul</th>
+                  <th class="px-3 py-2.5 text-left">Detail</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 12. SETTINGS & ROLE MATRIX -->
+        <section id="page-settings" class="hidden space-y-4">
+          <div class="bo-card p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="font-bold text-slate-900">Matriks Hak Akses Modul per Role (Live GAS)</h3>
-                <p class="text-[11px] text-slate-500">Termasuk modul <strong>Nomor Meter</strong> &amp; <strong>Surat Masuk</strong>. Role ADMIN selalu penuh.</p>
+                <div class="text-sm font-extrabold">Matriks Hak Akses Modul per Role (Live)</div>
+                <div id="boPermStatus" class="text-xs text-slate-500">Klik "Muat Live" untuk mengambil hak akses aktif dari server GAS.</div>
               </div>
-              <div class="flex gap-1.5">
-                <button id="boLoadPermsBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold hover:bg-slate-50">Muat dari GAS</button>
-                <button id="boSavePermsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Simpan Hak Akses</button>
+              <div class="flex gap-2">
+                <button id="btnLoadPermMatrix" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-bold">Muat Live</button>
+                <button id="btnSavePermMatrix" type="button" class="px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-bold">Simpan Hak Akses</button>
               </div>
             </div>
-            <div id="boPermMatrixWrap" class="overflow-x-auto"></div>
+            <div class="overflow-x-auto"><table id="boPermMatrixTable" class="w-full border-collapse"></table></div>
           </div>
 
-          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs space-y-2.5">
-            <h3 class="font-bold text-slate-900">Keamanan Database &amp; Backup 1-Arah</h3>
-            <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-[11px] text-sky-900">
-              <strong>Supabase adalah Database Utama.</strong> Sinkronisasi <em>Sheets &rarr; Supabase</em> telah dinonaktifkan permanen agar data utama tidak pernah tertimpa.
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bo-card p-5 space-y-3">
+              <div class="text-sm font-extrabold">Backup 1-Arah (Supabase → Google Sheets)</div>
+              <p class="text-xs text-slate-500">Supabase adalah database utama PFA. Sinkronisasi balik Sheets → Supabase dinonaktifkan permanen demi keamanan data.</p>
+              <button id="btnRunBackupSheets" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Jalankan Backup 1-Arah Sekarang</button>
             </div>
-            <button id="boBackupSupaToSheetBtn" type="button" class="w-full py-2 rounded-lg bg-[#005792] hover:bg-[#004575] text-white font-bold">Backup Sekarang (Supabase &rarr; Sheets)</button>
-            <button id="boExportAllGudangBtn" type="button" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Unduh CSV Stok Gudang Meter</button>
-          </div>
-        </div>
-      </section>
 
-    </main>
+            <div class="bo-card p-5 space-y-3">
+              <div class="text-sm font-extrabold">Koneksi Server (Otomatis dari pfa-config.js)</div>
+              <div class="space-y-2 text-xs">
+                <input id="setGasUrlInput" type="text" placeholder="URL GAS Web App (/exec)" class="bo-input w-full px-3 py-2 font-mono text-[11px]">
+                <input id="setSupaUrlInput" type="text" placeholder="Supabase Project URL (opsional override)" class="bo-input w-full px-3 py-2 font-mono text-[11px]">
+                <input id="setSupaKeyInput" type="password" placeholder="Supabase Anon Key (opsional override)" class="bo-input w-full px-3 py-2 font-mono text-[11px]">
+                <button id="btnSaveConnCfg" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Simpan Koneksi</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
   </div>
 
-  <!-- MODAL KONFIGURASI SUPABASE -->
-  <div id="modalConfig" class="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs hidden items-center justify-center p-3">
-    <div class="bg-white rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 bg-[#0b192c] text-white flex items-center justify-between">
-        <h3 class="font-bold text-xs tracking-wide uppercase">Koneksi Database Supabase Live</h3>
-        <button id="btnCloseConfig" type="button" class="text-slate-400 hover:text-white font-bold">&times;</button>
+  <!-- ==================== SLIDE-OVER DETAIL DRAWER ==================== -->
+  <div id="boDrawerBackdrop" class="hidden opacity-0 fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-[2px]"></div>
+  <aside id="boDrawerPanel" class="drawer-closed fixed top-0 right-0 z-[80] w-full max-w-lg h-screen shadow-2xl flex flex-col">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
+      <div>
+        <span id="boDrawerBadge" class="inline-block px-2 py-0.5 rounded text-[10px] font-bold">DETAIL</span>
+        <h3 id="boDrawerTitle" class="text-base font-extrabold mt-1">Detail Pelanggan</h3>
+        <div id="boDrawerSub" class="text-xs text-slate-500">IDPEL</div>
       </div>
-      <div class="p-4 space-y-3 text-xs">
-        <p class="text-slate-600">Masukkan <strong>Supabase URL</strong> dan <strong>Anon / Publishable Key</strong> (dari Supabase Project Settings &rarr; API Keys), atau tempel <strong>URL GAS WebApp</strong> di Setting &amp; Portable untuk menarik kunci secara otomatis.</p>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Supabase Project URL</label>
-          <input id="cfgSupaUrl" type="text" value="https://wuburkejooiabkkgxbov.supabase.co" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-[11px]">
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Supabase Anon / Publishable Key</label>
-          <input id="cfgSupaKey" type="password" placeholder="sb_publishable_... atau eyJ..." class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-[11px]">
-        </div>
+      <button id="boDrawerClose" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold">✕</button>
+    </div>
+    <div id="boDrawerBody" class="p-4 overflow-y-auto flex-1"></div>
+    <div id="boDrawerFooter" class="p-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-2"></div>
+  </aside>
+
+  <!-- ==================== GLOBAL COMMAND PALETTE (CTRL+K) ==================== -->
+  <div id="boCmdModal" class="hidden fixed inset-0 z-[95] bg-slate-900/60 backdrop-blur-[2px] items-start justify-center pt-20 p-4">
+    <div class="w-full max-w-xl bo-card overflow-hidden shadow-2xl">
+      <div class="p-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
+        <span>🔍</span>
+        <input id="boCmdInput" type="text" placeholder="Cari cepat IDPEL, Nama, No. Meter Baru, No. BA, atau Petugas..." class="flex-1 bg-transparent outline-none text-sm">
+        <button id="boCmdClose" type="button" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-xs font-bold">ESC</button>
       </div>
-      <div class="p-3 border-t border-slate-200 bg-slate-50 flex gap-2">
-        <button id="btnUseDemo" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300">Mode Demo</button>
-        <button id="btnSaveSupa" type="button" class="flex-1 py-2 rounded-lg text-xs font-bold bg-[#005792] text-white">Sambungkan Live</button>
+      <div id="boCmdResults" class="p-2 max-h-80 overflow-y-auto space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== EDIT LIVE MODAL ==================== -->
+  <div id="boEditModal" class="hidden fixed inset-0 z-[95] bg-slate-900/60 backdrop-blur-[2px] items-center justify-center p-4">
+    <div class="w-full max-w-lg bo-card p-5 space-y-4 shadow-2xl">
+      <div id="boEditTitle" class="text-sm font-extrabold">Edit Data</div>
+      <div id="boEditBody"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="boEditCancelBtn" type="button" class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-bold">Batal</button>
+        <button id="boEditSaveBtn" type="button" class="px-4 py-2 rounded-lg bg-sky-700 text-white text-xs font-bold">Simpan Perubahan</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL NOTIFIKASI -->
-  <div id="modalBell" class="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs hidden items-center justify-center p-3">
-    <div class="bg-white rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 bg-[#0b192c] text-white flex items-center justify-between">
-        <h3 class="font-bold text-xs tracking-wide uppercase">Pusat Notifikasi Admin</h3>
-        <button id="btnCloseBell" type="button" class="text-slate-400 hover:text-white font-bold">&times;</button>
+  <!-- ==================== INSERT DUS PC MODAL ==================== -->
+  <div id="boInsDusModal" class="hidden fixed inset-0 z-[95] bg-slate-900/60 backdrop-blur-[2px] items-center justify-center p-4">
+    <div class="w-full max-w-lg bo-card p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="text-sm font-extrabold">Input Dus Nomor Meter dari PC</div>
+        <button id="btnCloseInsDus" type="button" class="text-sm font-bold">✕</button>
       </div>
-      <div id="bellListBody" class="p-3.5 space-y-2 text-xs max-h-[65vh] overflow-y-auto"></div>
-    </div>
-  </div>
-
-  <!-- TOAST -->
-  <div id="toastBox" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
-    <div id="toastMsg" class="bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-xl"></div>
-  </div>
-
-  <script>
-    (function () {
-      'use strict';
-
-      var PAGE_TITLES = {
-        dashboard: 'Dashboard Eksekutif',
-        p2tl: 'Monitoring Potensi & Realisasi P2TL',
-        gangguan: 'Monitoring Ganti Meter Rusak',
-        pengukuran: 'Monitoring Pengukuran APP/CT',
-        gudang: 'Gudang Nomor Meter Mentah & Approval',
-        surat: 'Buku Surat Masuk Security',
-        sla: 'Radar SLA & Kesehatan Database',
-        akun: 'Manajemen Akun Petugas',
-        dilkct: 'Upload Massal Master DIL & KCT',
-        audit: 'Audit Log & Rekam Jejak Admin',
-        settings: 'Pengaturan Aplikasi & Konfigurasi Portable'
-      };
-
-      var DEMO_P2TL = [
-        { tanggal: '2026-11-28', tahap_p2tl: 'REALISASI', id_pelanggan: '536311004512', nama_pelanggan: 'H. DEDI SUPRIADI', regu: 'REGU 1', petugas: 'AZRIL & KAHFI', kwh_kedapatan: 2479, rupiah_ts: 4215000, no_ba: 'BA/UP3SKI/2026/03567' },
-        { tanggal: '2026-11-28', tahap_p2tl: 'REALISASI', id_pelanggan: '536311009811', nama_pelanggan: 'CV SINAR LAUT', regu: 'REGU 2', petugas: 'DANI & RIZKI', kwh_kedapatan: 4120, rupiah_ts: 7890000, no_ba: 'BA/UP3SKI/2026/03568' },
-        { tanggal: '2026-11-27', tahap_p2tl: 'POTENSI', id_pelanggan: '536311223344', nama_pelanggan: 'WARUNG BU ENI', regu: 'REGU 4', petugas: 'FERRY & YOGA', kwh_kedapatan: 1850, rupiah_ts: 2950000, no_ba: '-' },
-        { tanggal: '2026-11-26', tahap_p2tl: 'REALISASI', id_pelanggan: '536311778899', nama_pelanggan: 'TOKO BERKAH JAYA', regu: 'REGU 5', petugas: 'HENDRA & AGUS', kwh_kedapatan: 3250, rupiah_ts: 5620000, no_ba: 'BA/UP3SKI/2026/03540' },
-        { tanggal: '2026-11-19', tahap_p2tl: 'POTENSI', id_pelanggan: '536311554433', nama_pelanggan: 'BENGKEL MANDIRI', regu: 'REGU 6', petugas: 'ILHAM & REZA', kwh_kedapatan: 2900, rupiah_ts: 4700000, no_ba: '-' },
-        { tanggal: '2026-11-25', tahap_p2tl: 'REALISASI', id_pelanggan: '536311665522', nama_pelanggan: 'RESTORAN PANTAI', regu: 'REGU 1', petugas: 'AZRIL & KAHFI', kwh_kedapatan: 3600, rupiah_ts: 6150000, no_ba: 'BA/UP3SKI/2026/03512' },
-        { tanggal: '2026-11-24', tahap_p2tl: 'REALISASI', id_pelanggan: '536311998811', nama_pelanggan: 'UD MAKMUR', regu: 'REGU 4', petugas: 'FERRY & YOGA', kwh_kedapatan: 2150, rupiah_ts: 3810000, no_ba: 'BA/UP3SKI/2026/03499' }
-      ];
-
-      var DEMO_GGN = [
-        { tanggal: '2026-11-28', posko: 'RATU', id_pelanggan: '536311395021', nama_pelanggan: 'PIPIN', status_tl: 'Diganti langsung', no_meter_baru: '56124100205', petugas: 'ASEP ROHIMAT' },
-        { tanggal: '2026-11-28', posko: 'SURADE', id_pelanggan: '536311442211', nama_pelanggan: 'SITI AMINAH', status_tl: 'Diganti langsung', no_meter_baru: '56124100211', petugas: 'ASEP SOPIAN M' },
-        { tanggal: '2026-11-25', posko: 'CIEMAS', id_pelanggan: '536311525080', nama_pelanggan: 'KAMAD', status_tl: 'Disementarakan', no_meter_baru: '-', petugas: 'AHMAD ZAEN' },
-        { tanggal: '2026-11-27', posko: 'JAMPANG', id_pelanggan: '536311887766', nama_pelanggan: 'DADANG K', status_tl: 'Diganti langsung', no_meter_baru: '86192200405', petugas: 'BUDI SANTOSO' },
-        { tanggal: '2026-11-27', posko: 'RATU', id_pelanggan: '536311395021', nama_pelanggan: 'PIPIN', status_tl: 'Diganti langsung', no_meter_baru: '56124100205', petugas: 'ASEP ROHIMAT' },
-        { tanggal: '2026-11-26', posko: 'KIARA', id_pelanggan: '536311334455', nama_pelanggan: 'NANA SURYANA', status_tl: 'Dipasang kwh meter dummy', no_meter_baru: 'DMY-0041', petugas: 'CECEP S' },
-        { tanggal: '2026-11-28', posko: 'TAMAN JAYA', id_pelanggan: '536311229900', nama_pelanggan: 'UJANG R', status_tl: 'Diganti langsung', no_meter_baru: '14288300502', petugas: 'DEDI M' }
-      ];
-
-      var DEMO_UKR = [
-        { tanggal: '2026-11-28', id_pelanggan: '536310011223', nama_pelanggan: 'PT PELABUHAN PERIKANAN', tarif_daya: 'I-2 / 197000 VA', fkm: '40', deviasi_kwh: '-1.2%', rata_ct: '0.4%', petugas: 'TIM HAR APP' },
-        { tanggal: '2026-11-26', id_pelanggan: '536310044556', nama_pelanggan: 'HOTEL SAMUDRA BEACH', tarif_daya: 'B-3 / 345000 VA', fkm: '100', deviasi_kwh: '+0.8%', rata_ct: '0.3%', petugas: 'TIM HAR APP' },
-        { tanggal: '2026-11-22', id_pelanggan: '536310077889', nama_pelanggan: 'RSUD PALABUHANRATU', tarif_daya: 'S-2 / 240000 VA', fkm: '60', deviasi_kwh: '-4.9%', rata_ct: '1.8%', petugas: 'TIM HAR APP' }
-      ];
-
-      var DEMO_USERS = [
-        { username: 'ADMIN', nama: 'JODI SETIAWAN', role: 'ADMIN', regu: 'ULP PLRT', status: 'AKTIF' },
-        { username: '53631.AZRIL', nama: 'AZRIL', role: 'Petugas P2TL', regu: 'REGU 1', status: 'AKTIF' },
-        { username: '53631.KAHFI', nama: 'KAHFI', role: 'Petugas P2TL', regu: 'REGU 1', status: 'AKTIF' },
-        { username: '53631.KRDASEPRM', nama: 'ASEP ROHIMAT', role: 'Petugas Yantek', regu: 'RATU', status: 'AKTIF' },
-        { username: '53631.KRDASEPSM', nama: 'ASEP SOPIAN M', role: 'Petugas Yantek', regu: 'SURADE', status: 'AKTIF' },
-        { username: '53631.GUDANG1', nama: 'OPERATOR GUDANG', role: 'Operator Material', regu: 'GUDANG ULP', status: 'AKTIF' },
-        { username: '53631.SEC1', nama: 'HENDRA SECURITY', role: 'Security', regu: 'POS SECURITY', status: 'AKTIF' }
-      ];
-
-      function buildDemoPallet() {
-        var arr = [];
-        for (var l = 1; l <= 3; l++) {
-          for (var c = 1; c <= 5; c++) {
-            var idx = (l - 1) * 5 + c;
-            if (l === 3 && c > 3) continue;
-            arr.push({
-              id: 'b_prb_' + idx, jenis: 'PRABAYAR', fasa: (idx === 12 || idx === 13) ? '3P' : '1P',
-              noDus: 'DUS-PRB-' + String(40 + idx).padStart(4, '0'), merk: idx % 2 === 0 ? 'SANXING' : 'OTHO',
-              lapis: l, kolom: c, kapasitas: 10, sisa: idx === 11 ? 6 : 10,
-              sampleMeter: '561241' + String(1000 + idx * 10)
-            });
-          }
-        }
-        for (var p = 1; p <= 7; p++) {
-          arr.push({
-            id: 'b_psk_' + p, jenis: 'PASCABAYAR', fasa: p >= 6 ? '3P' : '1P',
-            noDus: 'DUS-PSK-' + String(10 + p).padStart(4, '0'), merk: 'MELCOINDA',
-            lapis: Math.ceil(p / 5), kolom: ((p - 1) % 5) + 1, kapasitas: 10, sisa: p === 7 ? 4 : 10,
-            sampleMeter: '320184' + String(2000 + p * 10)
-          });
-        }
-        return arr;
-      }
-
-      var state = {
-        liveMode: false,
-        supaUrl: 'https://wuburkejooiabkkgxbov.supabase.co',
-        supaKey: '',
-        gasUrl: '',
-        page: 'dashboard',
-        dashRange: '30d',
-        p2tl: DEMO_P2TL.slice(),
-        gangguan: DEMO_GGN.slice(),
-        pengukuran: DEMO_UKR.slice(),
-        users: DEMO_USERS.slice(),
-        p2tlReguSel: 'ALL',
-        ggnPoskoSel: 'ALL',
-        ggnOnlyDouble: false,
-        gudangJenis: 'PRABAYAR',
-        gudangCols: 5,
-        gudangHighlightId: null,
-        palletDus: buildDemoPallet(),
-        approvals: [
-          { noTrx: 'KLR-MTR/202611/015', waktu: '2026-11-28 22:45 WIB', jenis: 'PRABAYAR 1P', tujuan: 'POSKO SURADE', penerima: 'Asep Sopian M', dus: 'DUS-PRB-0048', qty: 10, status: 'MENUNGGU', meters: ['56124100801','56124100802','56124100803','56124100804','56124100805'] }
-        ],
-        suratMasuk: [
-          { noAgenda: 'SM/PLRT/202611/009', waktu: '2026-11-28 14:20 WIB', pengirim: 'UP3 Sukabumi', perihal: 'Nota Dinas Target P2TL Desember 2026', tujuan: 'Manajer ULP & SPV TE', prioritas: 'SEGERA', security: 'Hendra (Security)', status: 'MENUNGGU' },
-          { noAgenda: 'SM/PLRT/202611/008', waktu: '2026-11-28 10:05 WIB', pengirim: 'Kelurahan Pelabuhan Ratu', perihal: 'Permohonan Pemindahan Tiang JTR', tujuan: 'SPV Teknik', prioritas: 'PENTING', security: 'Hendra (Security)', status: 'MENUNGGU' },
-          { noAgenda: 'SM/PLRT/202611/007', waktu: '2026-11-27 16:10 WIB', pengirim: 'PT Mitra Vendor', perihal: 'Berita Acara Pengiriman Material', tujuan: 'Admin Gudang', prioritas: 'BIASA', security: 'Ujang (Security)', status: 'DITERIMA' }
-        ],
-        auditLogs: [
-          { waktu: '2026-11-28 21:55', admin: 'JODI SETIAWAN', aksi: 'HAPUS_GANGGUAN', modul: 'GANTI_METER', target: '536311395021', detail: 'Data double saat uji coba' },
-          { waktu: '2026-11-28 20:42', admin: 'JODI SETIAWAN', aksi: 'MIGRASI_DB', modul: 'SUPABASE', target: 'ALL_TABLES', detail: 'Sinkronisasi 92 akun & 149 P2TL' }
-        ],
-        dbStats: { usedMb: 18.4, limitMb: 500, freeMb: 481.6, usedPct: 3.7 }
-      };
-
-      var chartP2tl = null, chartGgn = null, toastTm = null;
-
-      function addAudit(aksi, modul, target, detail) {
-        var d = new Date();
-        var w = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-        state.auditLogs.unshift({ waktu: w, admin: 'JODI SETIAWAN', aksi: aksi, modul: modul, target: target, detail: detail });
-      }
-
-      function showToast(msg) {
-        var b = document.getElementById('toastBox');
-        document.getElementById('toastMsg').textContent = msg;
-        b.classList.remove('opacity-0'); b.classList.add('opacity-100');
-        clearTimeout(toastTm);
-        toastTm = setTimeout(function () { b.classList.remove('opacity-100'); b.classList.add('opacity-0'); }, 2300);
-      }
-
-      function fmtRp(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
-      function toYmd(dt) { return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); }
-      function safeCopy(txt) {
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = txt; ta.style.cssText = 'position:fixed;left:-9999px;opacity:0;';
-          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-          return true;
-        } catch (e) { return false; }
-      }
-
-      function filterByRange(rows, rangeKey) {
-        if (rangeKey === 'all') return rows;
-        var now = new Date();
-        var days = rangeKey === 'today' ? 0 : (rangeKey === '7d' ? 6 : 29);
-        var cutStr = toYmd(new Date(now.getTime() - days * 86400000));
-        return rows.filter(function (r) { return String(r.tanggal || '').slice(0, 10) >= cutStr; });
-      }
-
-      function applyDateRangeInputs(fromId, toId, chipWrapId, attrName, mode, rerenderFn) {
-        var fEl = document.getElementById(fromId);
-        var tEl = document.getElementById(toId);
-        var now = new Date();
-        if (mode === 'all') {
-          fEl.value = ''; tEl.value = '';
-        } else {
-          var days = mode === 'today' ? 0 : (mode === '7d' ? 6 : (mode === '14d' ? 13 : 29));
-          fEl.value = toYmd(new Date(now.getTime() - days * 86400000));
-          tEl.value = toYmd(now);
-        }
-        document.querySelectorAll('#' + chipWrapId + ' button[' + attrName + ']').forEach(function (b) {
-          var act = b.getAttribute(attrName) === mode;
-          b.className = act ? 'px-2 py-1 rounded-md text-[11px] font-semibold bg-[#005792] text-white' : 'px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600';
-        });
-        rerenderFn();
-      }
-
-      function updateBadges() {
-        var pendApp = state.approvals.filter(function (a) { return a.status === 'MENUNGGU'; }).length;
-        var pendSurat = state.suratMasuk.filter(function (s) { return s.status === 'MENUNGGU'; }).length;
-        document.getElementById('navBadgeGudang').textContent = String(pendApp);
-        document.getElementById('navBadgeSurat').textContent = String(pendSurat);
-        var tot = pendApp + pendSurat;
-        document.getElementById('bellBadge').textContent = String(tot);
-        document.getElementById('bellBadge').classList.toggle('hidden', tot === 0);
-      }
-
-      function renderDashboard() {
-        var gList = filterByRange(state.gangguan, state.dashRange);
-        var pList = filterByRange(state.p2tl, state.dashRange);
-        var gLgsg = gList.filter(function (x) { return String(x.status_tl || '').toLowerCase().indexOf('langsung') !== -1; }).length;
-        var gSmnt = gList.length - gLgsg;
-        var pReal = pList.filter(function (x) { return String(x.tahap_p2tl || '').toUpperCase().indexOf('REAL') !== -1; });
-        var pPot = pList.length - pReal.length;
-        var realKwh = 0, totTs = 0;
-        pReal.forEach(function (x) { realKwh += Number(x.kwh_kedapatan) || 0; totTs += Number(x.rupiah_ts) || 0; });
-        var totGudang = 0;
-        state.palletDus.forEach(function (d) { totGudang += d.sisa; });
-
-        document.getElementById('kpiDashGgn').textContent = String(gList.length);
-        document.getElementById('kpiDashGgnSub').textContent = gLgsg + ' langsung • ' + gSmnt + ' sementara/dummy';
-        document.getElementById('kpiDashP2tl').textContent = pReal.length + ' Realisasi';
-        document.getElementById('kpiDashP2tlSub').textContent = Math.round(realKwh).toLocaleString('id-ID') + ' kWh • Potensi: ' + pPot;
-        document.getElementById('kpiDashTs').textContent = fmtRp(totTs);
-        document.getElementById('kpiDashGudang').textContent = totGudang + ' unit';
-        document.getElementById('kpiDashGudangSub').textContent = state.palletDus.length + ' dus aktif di palet';
-        document.getElementById('dashDbUsed').textContent = state.dbStats.usedMb + ' MB';
-        document.getElementById('dashDbFree').textContent = state.dbStats.freeMb + ' MB';
-        document.getElementById('dashDbBar').style.width = Math.max(2, state.dbStats.usedPct) + '%';
-
-        var acts = [];
-        state.approvals.filter(function (a) { return a.status === 'MENUNGGU'; }).forEach(function (a) {
-          acts.push('<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200">' +
-            '<span class="truncate"><strong class="text-amber-900">Approval Gudang:</strong> ' + a.dus + ' (' + a.qty + ' unit) &rarr; ' + a.tujuan + '</span>' +
-            '<button type="button" data-jump-page="gudang" class="text-[11px] font-bold text-[#005792] shrink-0 hover:underline">Tinjau</button></div>');
-        });
-        state.suratMasuk.filter(function (s) { return s.status === 'MENUNGGU'; }).forEach(function (s) {
-          acts.push('<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200">' +
-            '<span class="truncate"><strong class="text-rose-800">Surat Masuk:</strong> ' + s.pengirim + ' — ' + s.perihal + '</span>' +
-            '<button type="button" data-jump-page="surat" class="text-[11px] font-bold text-[#005792] shrink-0 hover:underline">Terima</button></div>');
-        });
-        var actWrap = document.getElementById('dashActionSummary');
-        actWrap.innerHTML = acts.join('') || '<div class="text-emerald-700 font-medium py-2">Semua antrean approval &amp; surat masuk sudah selesai.</div>';
-        actWrap.querySelectorAll('[data-jump-page]').forEach(function (b) {
-          b.addEventListener('click', function () { switchPage(b.getAttribute('data-jump-page')); });
-        });
-
-        var reguMap = {};
-        pList.forEach(function (r) {
-          var k = (r.regu || 'TANPA REGU').toUpperCase();
-          if (!reguMap[k]) reguMap[k] = { real: 0, pot: 0 };
-          if (String(r.tahap_p2tl || '').toUpperCase().indexOf('REAL') !== -1) reguMap[k].real += Number(r.kwh_kedapatan) || 0;
-          else reguMap[k].pot += Number(r.kwh_kedapatan) || 0;
-        });
-        var rLabels = Object.keys(reguMap).sort();
-        if (chartP2tl) chartP2tl.destroy();
-        if (typeof Chart !== 'undefined') {
-          chartP2tl = new Chart(document.getElementById('chartP2tlRegu'), {
-            type: 'bar',
-            data: {
-              labels: rLabels,
-              datasets: [
-                { label: 'Realisasi (kWh)', data: rLabels.map(function (k) { return reguMap[k].real; }), backgroundColor: '#059669', borderRadius: 4, barPercentage: 0.7 },
-                { label: 'Potensi (kWh)', data: rLabels.map(function (k) { return reguMap[k].pot; }), backgroundColor: '#f59e0b', borderRadius: 4, barPercentage: 0.7 }
-              ]
-            },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 10 } } }, y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } } } }
-          });
-        }
-
-        var pkMap = {};
-        gList.forEach(function (g) {
-          var k = (g.posko || 'LAINNYA').toUpperCase();
-          if (!pkMap[k]) pkMap[k] = { lgsg: 0, smnt: 0 };
-          if (String(g.status_tl || '').toLowerCase().indexOf('langsung') !== -1) pkMap[k].lgsg++;
-          else pkMap[k].smnt++;
-        });
-        var pLabels = Object.keys(pkMap).sort();
-        if (chartGgn) chartGgn.destroy();
-        if (typeof Chart !== 'undefined') {
-          chartGgn = new Chart(document.getElementById('chartGgnPosko'), {
-            type: 'bar',
-            data: {
-              labels: pLabels,
-              datasets: [
-                { label: 'Diganti Langsung', data: pLabels.map(function (k) { return pkMap[k].lgsg; }), backgroundColor: '#0284c7', borderRadius: 4, barPercentage: 0.68 },
-                { label: 'Sementara / Dummy', data: pLabels.map(function (k) { return pkMap[k].smnt; }), backgroundColor: '#e11d48', borderRadius: 4, barPercentage: 0.68 }
-              ]
-            },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 10 } } }, y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, font: { size: 10 } } } } }
-          });
-        }
-      }
-
-      function renderP2tlPage() {
-        var dFrom = document.getElementById('p2tlDateFrom').value;
-        var dTo = document.getElementById('p2tlDateTo').value || dFrom;
-        var th = document.getElementById('p2tlFilterTahap').value;
-        var kw = (document.getElementById('p2tlSearch').value || '').trim().toLowerCase();
-
-        var base = state.p2tl.filter(function (r) {
-          var d = String(r.tanggal || '').slice(0, 10);
-          if (dFrom && d < dFrom) return false;
-          if (dTo && d > dTo) return false;
-          var t = String(r.tahap_p2tl || 'POTENSI').toUpperCase();
-          if (th !== 'ALL' && t.indexOf(th) === -1) return false;
-          return true;
-        });
-
-        var rMap = {};
-        base.forEach(function (r) {
-          var rg = (r.regu || 'TANPA REGU').toUpperCase();
-          if (!rMap[rg]) rMap[rg] = { regu: rg, pot: 0, potKwh: 0, real: 0, realKwh: 0, rp: 0 };
-          if (String(r.tahap_p2tl || '').toUpperCase().indexOf('REAL') !== -1) { rMap[rg].real++; rMap[rg].realKwh += Number(r.kwh_kedapatan) || 0; rMap[rg].rp += Number(r.rupiah_ts) || 0; }
-          else { rMap[rg].pot++; rMap[rg].potKwh += Number(r.kwh_kedapatan) || 0; }
-        });
-        var cards = document.getElementById('p2tlReguCards');
-        cards.innerHTML = Object.keys(rMap).sort().map(function (k) {
-          var r = rMap[k];
-          var act = state.p2tlReguSel === r.regu;
-          return '<button type="button" data-regu-pick="' + r.regu + '" class="text-left rounded-lg p-2 border transition ' + (act ? 'border-sky-600 bg-sky-50 ring-1 ring-sky-300' : 'border-slate-200 bg-white hover:bg-slate-50') + '">' +
-            '<div class="font-bold text-[11px] text-[#005792] truncate">' + r.regu + '</div>' +
-            '<div class="text-[10px] text-amber-700 mt-0.5 tabular">Pot: <strong>' + r.pot + '</strong> • ' + Math.round(r.potKwh).toLocaleString('id-ID') + ' kWh</div>' +
-            '<div class="text-[10px] text-emerald-700 tabular">Real: <strong>' + r.real + '</strong> • ' + Math.round(r.realKwh).toLocaleString('id-ID') + ' kWh</div>' +
-            '<div class="text-[10.5px] font-bold text-rose-700 mt-0.5 tabular">' + fmtRp(r.rp) + '</div>' +
-          '</button>';
-        }).join('');
-        cards.querySelectorAll('[data-regu-pick]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var rg = b.getAttribute('data-regu-pick');
-            state.p2tlReguSel = (state.p2tlReguSel === rg) ? 'ALL' : rg;
-            renderP2tlPage();
-          });
-        });
-
-        var rows = base.filter(function (r) {
-          if (state.p2tlReguSel !== 'ALL' && (r.regu || 'TANPA REGU').toUpperCase() !== state.p2tlReguSel) return false;
-          if (!kw) return true;
-          return [r.id_pelanggan, r.nama_pelanggan, r.regu, r.petugas, r.no_ba].join(' ').toLowerCase().indexOf(kw) !== -1;
-        });
-        window._boFilteredP2tl = rows;
-        document.getElementById('p2tlTableBody').innerHTML = rows.map(function (r, idx) {
-          var isR = String(r.tahap_p2tl || '').toUpperCase().indexOf('REAL') !== -1;
-          return '<tr class="hover:bg-slate-50">' +
-            '<td class="px-3 py-1.5 tabular text-slate-600">' + (r.tanggal || '-') + '</td>' +
-            '<td class="px-3 py-1.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' + (isR ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + (isR ? 'REALISASI' : 'POTENSI') + '</span></td>' +
-            '<td class="px-3 py-1.5"><div class="font-semibold text-slate-900">' + (r.nama_pelanggan || '-') + '</div><div class="text-[10px] text-slate-500 font-mono">' + (r.id_pelanggan || '-') + '</div></td>' +
-            '<td class="px-3 py-1.5"><div class="font-semibold text-slate-800">' + (r.regu || '-') + '</div><div class="text-[10px] text-slate-500">' + (r.petugas || '-') + '</div></td>' +
-            '<td class="px-3 py-1.5 text-right font-semibold tabular">' + Math.round(Number(r.kwh_kedapatan) || 0).toLocaleString('id-ID') + '</td>' +
-            '<td class="px-3 py-1.5 text-right font-bold text-rose-700 tabular">' + fmtRp(r.rupiah_ts) + '</td>' +
-            '<td class="px-3 py-1.5 text-center whitespace-nowrap">' +
-              '<button type="button" class="bo-det-p2tl px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold mr-1" data-idx="' + idx + '">Detail</button>' +
-              '<button type="button" class="bo-edit-p2tl px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold mr-1" data-idx="' + idx + '">Edit</button>' +
-              '<button type="button" class="bo-del-p2tl px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold" data-idx="' + idx + '">Hapus</button>' +
-            '</td>' +
-          '</tr>';
-        }).join('') || '<tr><td colspan="6" class="text-center py-6 text-slate-400">Tidak ada data P2TL sesuai filter.</td></tr>';
-      }
-
-      function renderGangguanPage() {
-        var dFrom = document.getElementById('ggnDateFrom').value;
-        var dTo = document.getElementById('ggnDateTo').value || dFrom;
-        var stSel = document.getElementById('ggnFilterStatus').value;
-        var kw = (document.getElementById('ggnSearch').value || '').trim().toLowerCase();
-
-        var base = state.gangguan.filter(function (g) {
-          var d = String(g.tanggal || '').slice(0, 10);
-          if (dFrom && d < dFrom) return false;
-          if (dTo && d > dTo) return false;
-          var st = String(g.status_tl || '').toLowerCase();
-          if (stSel === 'LANGSUNG' && st.indexOf('langsung') === -1) return false;
-          if (stSel === 'SEMENTARA' && st.indexOf('sementara') === -1) return false;
-          if (stSel === 'DUMMY' && st.indexOf('dummy') === -1) return false;
-          return true;
-        });
-
-        var pkMap = {};
-        base.forEach(function (g) {
-          var pk = (g.posko || 'TANPA POSKO').toUpperCase();
-          if (!pkMap[pk]) pkMap[pk] = { posko: pk, lgsg: 0, smnt: 0, total: 0 };
-          pkMap[pk].total++;
-          if (String(g.status_tl || '').toLowerCase().indexOf('langsung') !== -1) pkMap[pk].lgsg++;
-          else pkMap[pk].smnt++;
-        });
-        var cards = document.getElementById('ggnPoskoCards');
-        cards.innerHTML = Object.keys(pkMap).sort().map(function (k) {
-          var p = pkMap[k];
-          var act = state.ggnPoskoSel === p.posko;
-          return '<button type="button" data-posko-pick="' + p.posko + '" class="text-left rounded-lg p-2 border transition ' + (act ? 'border-sky-600 bg-sky-50 ring-1 ring-sky-300' : 'border-slate-200 bg-white hover:bg-slate-50') + '">' +
-            '<div class="flex items-center justify-between"><span class="font-bold text-[11px] text-[#005792]">' + p.posko + '</span><span class="text-[10px] font-bold px-1.5 rounded bg-slate-100 tabular">' + p.total + '</span></div>' +
-            '<div class="text-[10px] text-emerald-700 mt-0.5 tabular">Langsung: <strong>' + p.lgsg + '</strong> • Smnt: <strong class="text-rose-600">' + p.smnt + '</strong></div>' +
-          '</button>';
-        }).join('');
-        cards.querySelectorAll('[data-posko-pick]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var pk = b.getAttribute('data-posko-pick');
-            state.ggnPoskoSel = (state.ggnPoskoSel === pk) ? 'ALL' : pk;
-            renderGangguanPage();
-          });
-        });
-
-        var rows = base.filter(function (g) {
-          if (state.ggnPoskoSel !== 'ALL' && (g.posko || 'TANPA POSKO').toUpperCase() !== state.ggnPoskoSel) return false;
-          if (!kw) return true;
-          return [g.id_pelanggan, g.nama_pelanggan, g.posko, g.petugas, g.status_tl].join(' ').toLowerCase().indexOf(kw) !== -1;
-        });
-        if (state.ggnOnlyDouble) {
-          var cnt = {};
-          rows.forEach(function (r) { cnt[r.id_pelanggan] = (cnt[r.id_pelanggan] || 0) + 1; });
-          rows = rows.filter(function (r) { return cnt[r.id_pelanggan] > 1; });
-        }
-        window._boFilteredGgn = rows;
-        document.getElementById('ggnTableBody').innerHTML = rows.map(function (g, idx) {
-          var isL = String(g.status_tl || '').toLowerCase().indexOf('langsung') !== -1;
-          return '<tr class="hover:bg-slate-50">' +
-            '<td class="px-3 py-1.5 tabular text-slate-600">' + (g.tanggal || '-') + '</td>' +
-            '<td class="px-3 py-1.5 font-bold text-[#005792]">' + (g.posko || '-') + '</td>' +
-            '<td class="px-3 py-1.5"><div class="font-semibold text-slate-900">' + (g.nama_pelanggan || '-') + '</div><div class="text-[10px] text-slate-500 font-mono">' + (g.id_pelanggan || '-') + '</div></td>' +
-            '<td class="px-3 py-1.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' + (isL ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700') + '">' + (g.status_tl || '-') + '</span></td>' +
-            '<td class="px-3 py-1.5 font-mono text-[11px]">' + (g.no_meter_baru || '-') + '</td>' +
-            '<td class="px-3 py-1.5 text-slate-700">' + (g.petugas || '-') + '</td>' +
-            '<td class="px-3 py-1.5 text-center whitespace-nowrap">' +
-              '<button type="button" class="bo-det-ggn px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold mr-1" data-idx="' + idx + '">Detail</button>' +
-              '<button type="button" class="bo-edit-ggn px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold mr-1" data-idx="' + idx + '">Edit</button>' +
-              '<button type="button" class="bo-del-ggn px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold" data-idx="' + idx + '">Hapus</button>' +
-            '</td>' +
-          '</tr>';
-        }).join('') || '<tr><td colspan="6" class="text-center py-6 text-slate-400">Tidak ada data Ganti Meter sesuai filter.</td></tr>';
-      }
-
-      function renderPengukuranPage() {
-        var dFrom = document.getElementById('ukrDateFrom').value;
-        var dTo = document.getElementById('ukrDateTo').value || dFrom;
-        var kw = (document.getElementById('ukrSearch').value || '').trim().toLowerCase();
-        var rows = state.pengukuran.filter(function (u) {
-          var d = String(u.tanggal || '').slice(0, 10);
-          if (dFrom && d < dFrom) return false;
-          if (dTo && d > dTo) return false;
-          if (!kw) return true;
-          return [u.id_pelanggan, u.nama_pelanggan, u.tarif_daya, u.petugas].join(' ').toLowerCase().indexOf(kw) !== -1;
-        });
-        document.getElementById('ukrTableBody').innerHTML = rows.map(function (u) {
-          return '<tr class="hover:bg-slate-50">' +
-            '<td class="px-3 py-1.5 tabular text-slate-600">' + (u.tanggal || '-') + '</td>' +
-            '<td class="px-3 py-1.5"><div class="font-semibold text-slate-900">' + (u.nama_pelanggan || '-') + '</div><div class="text-[10px] text-slate-500 font-mono">' + (u.id_pelanggan || '-') + '</div></td>' +
-            '<td class="px-3 py-1.5 text-slate-700">' + (u.tarif_daya || '-') + '</td>' +
-            '<td class="px-3 py-1.5 text-right font-mono tabular">' + (u.fkm || '1') + '</td>' +
-            '<td class="px-3 py-1.5 text-right font-semibold tabular">' + (u.deviasi_kwh || '-') + '</td>' +
-            '<td class="px-3 py-1.5 text-right font-semibold tabular">' + (u.rata_ct || '-') + '</td>' +
-            '<td class="px-3 py-1.5 text-slate-700">' + (u.petugas || '-') + '</td>' +
-          '</tr>';
-        }).join('') || '<tr><td colspan="7" class="text-center py-6 text-slate-400">Belum ada data pengukuran.</td></tr>';
-      }
-
-      function renderGudangPage() {
-        var pend = state.approvals.filter(function (a) { return a.status === 'MENUNGGU'; }).length;
-        document.getElementById('approvalPendingBadge').textContent = pend + ' menunggu';
-        document.getElementById('approvalQueueList').innerHTML = state.approvals.map(function (a) {
-          var isP = a.status === 'MENUNGGU';
-          return '<div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border ' + (isP ? 'border-amber-200 bg-amber-50/50' : 'border-emerald-200 bg-emerald-50/40') + ' text-xs">' +
-            '<div><div class="font-bold text-slate-900">' + a.noTrx + ' • ' + a.tujuan + ' (' + a.penerima + ')</div>' +
-            '<div class="text-[11px] text-slate-600">' + a.dus + ' • ' + a.jenis + ' • <strong>' + a.qty + ' unit</strong> • ' + a.waktu + '</div></div>' +
-            '<div class="flex items-center gap-1.5">' +
-              '<button type="button" data-copy-app="' + a.noTrx + '" class="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-[11px] font-semibold">Salin Nomet</button>' +
-              (isP ? '<button type="button" data-acc-app="' + a.noTrx + '" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Approve Admin</button>' : '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">DISETUJUI</span>') +
-            '</div>' +
-          '</div>';
-        }).join('');
-
-        document.querySelectorAll('[data-copy-app]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var a = state.approvals.find(function (x) { return x.noTrx === b.getAttribute('data-copy-app'); });
-            if (!a) return;
-            safeCopy(a.noTrx + '\n' + a.dus + ' (' + a.jenis + ')\nTujuan: ' + a.tujuan + ' - ' + a.penerima + '\n' + a.meters.join('\n'));
-            showToast('Daftar nomet + detail dus disalin.');
-          });
-        });
-        document.querySelectorAll('[data-acc-app]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var a = state.approvals.find(function (x) { return x.noTrx === b.getAttribute('data-acc-app'); });
-            if (!a) return;
-            a.status = 'DISETUJUI';
-            addAudit('APPROVE_GUDANG', 'GUDANG_METER', a.noTrx, a.dus + ' (' + a.qty + ' unit) -> ' + a.tujuan);
-            updateBadges(); renderGudangPage(); renderDashboard();
-            showToast(a.noTrx + ' disetujui Admin.');
-          });
-        });
-
-        var cols = state.gudangCols;
-        var active = state.palletDus.filter(function (d) { return d.jenis === state.gudangJenis && d.sisa > 0; });
-        var maxLayer = 3;
-        active.forEach(function (d) { if (d.lapis > maxLayer) maxLayer = d.lapis; });
-        document.getElementById('boPalletInfo').textContent = active.length + ' dus (' + cols + ' kolom × ' + maxLayer + ' lapis)';
-
-        var slotMap = {};
-        active.forEach(function (d) { slotMap[d.lapis + '_' + d.kolom] = d; });
-        var rowsHtml = [];
-        for (var l = maxLayer; l >= 1; l--) {
-          var cells = [];
-          for (var c = 1; c <= cols; c++) {
-            var d = slotMap[l + '_' + c];
-            if (!d) {
-              cells.push('<div class="rounded-lg border border-dashed border-slate-300 bg-white/40 min-h-[72px] flex flex-col items-center justify-center text-[9.5px] text-slate-400"><span>(' + l + ',' + c + ')</span><span>Kosong</span></div>');
-            } else {
-              var isFull = d.sisa >= d.kapasitas;
-              var hl = state.gudangHighlightId === d.id ? ' highlight' : '';
-              cells.push(
-                '<div class="dus-slot p-1.5 ' + (isFull ? '' : 'eceran') + hl + '">' +
-                  '<div class="flex items-center justify-between gap-1 mb-0.5">' +
-                    '<span class="px-1 rounded text-[9px] font-bold ' + (d.fasa === '3P' ? 'bg-purple-100 text-purple-800' : 'bg-sky-100 text-sky-800') + '">' + d.fasa + '</span>' +
-                    '<span class="text-[9.5px] font-bold tabular ' + (isFull ? 'text-emerald-700' : 'text-amber-800') + '">' + d.sisa + '/' + d.kapasitas + '</span>' +
-                  '</div>' +
-                  '<div class="font-bold text-[10px] text-slate-900 truncate">' + d.noDus + '</div>' +
-                  '<div class="text-[9px] text-slate-600 truncate">' + d.merk + ' • (' + l + ',' + c + ')</div>' +
-                  '<button type="button" data-take-full="' + d.id + '" class="mt-1 w-full py-0.5 rounded bg-white/90 hover:bg-white border border-slate-300 text-[9px] font-bold text-[#003666]">Ambil Full</button>' +
-                '</div>'
-              );
-            }
-          }
-          rowsHtml.push(
-            '<div class="flex items-stretch gap-1.5">' +
-              '<div class="w-10 shrink-0 rounded-lg bg-white border border-slate-200 flex flex-col items-center justify-center text-[9px] font-semibold text-slate-500"><span>L' + l + '</span></div>' +
-              '<div class="flex-1 grid gap-1.5" style="grid-template-columns:repeat(' + cols + ', minmax(0, 1fr));">' + cells.join('') + '</div>' +
-            '</div>'
-          );
-        }
-        var wrap = document.getElementById('boPalletWrap');
-        wrap.innerHTML = rowsHtml.join('');
-        wrap.querySelectorAll('[data-take-full]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var id = btn.getAttribute('data-take-full');
-            var d = state.palletDus.find(function (x) { return x.id === id; });
-            if (!d) return;
-            state.palletDus = state.palletDus.filter(function (x) { return x.id !== id; });
-            renderGudangPage(); renderDashboard();
-            showToast(d.noDus + ' di (' + d.lapis + ',' + d.kolom + ') habis — slot samping tetap diam.');
-          });
-        });
-      }
-
-      function renderSuratPage() {
-        document.getElementById('suratListWrap').innerHTML = state.suratMasuk.map(function (s) {
-          var isP = s.status === 'MENUNGGU';
-          return '<div class="bg-white rounded-xl p-3 border ' + (isP ? 'border-rose-200' : 'border-slate-200') + ' shadow-2xs flex flex-wrap items-center justify-between gap-2 text-xs">' +
-            '<div class="min-w-0">' +
-              '<div class="flex flex-wrap items-center gap-1.5 mb-0.5">' +
-                '<span class="font-mono font-bold text-[#005792]">' + s.noAgenda + '</span>' +
-                '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' + (s.prioritas === 'SEGERA' ? 'bg-rose-100 text-rose-700' : (s.prioritas === 'PENTING' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600')) + '">' + s.prioritas + '</span>' +
-                '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' + (isP ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800') + '">' + (isP ? 'MENUNGGU ADMIN' : 'DITERIMA') + '</span>' +
-              '</div>' +
-              '<div class="font-bold text-slate-900">' + s.perihal + '</div>' +
-              '<div class="text-[11px] text-slate-500">Dari: <strong>' + s.pengirim + '</strong> • Tujuan: ' + s.tujuan + ' • ' + s.security + ' (' + s.waktu + ')</div>' +
-            '</div>' +
-            (isP ? '<button type="button" data-acc-surat="' + s.noAgenda + '" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0">Terima / Disposisi</button>' : '') +
-          '</div>';
-        }).join('');
-        document.querySelectorAll('[data-acc-surat]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var s = state.suratMasuk.find(function (x) { return x.noAgenda === b.getAttribute('data-acc-surat'); });
-            if (!s) return;
-            s.status = 'DITERIMA';
-            addAudit('TERIMA_SURAT', 'SURAT_MASUK', s.noAgenda, s.pengirim + ' — ' + s.perihal);
-            updateBadges(); renderSuratPage(); renderDashboard();
-            showToast('Surat ' + s.noAgenda + ' diterima Admin.');
-          });
-        });
-      }
-
-      function renderSlaPage() {
-        var ds = state.dbStats;
-        document.getElementById('dbUsedText').textContent = ds.usedMb + ' MB';
-        document.getElementById('dbFreeText').textContent = ds.freeMb + ' MB (' + (100 - ds.usedPct).toFixed(1) + '%)';
-        document.getElementById('dbUsedBar').style.width = Math.max(2, ds.usedPct) + '%';
-
-        var dummies = state.gangguan.filter(function (g) {
-          var s = String(g.status_tl || '').toLowerCase();
-          return s.indexOf('sementara') !== -1 || s.indexOf('dummy') !== -1;
-        });
-        document.getElementById('slaDummyList').innerHTML = dummies.map(function (d) {
-          return '<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-rose-50/70 border border-rose-200">' +
-            '<div><div class="font-bold text-slate-900">' + d.id_pelanggan + ' — ' + d.nama_pelanggan + '</div><div class="text-[11px] text-slate-600">' + d.status_tl + ' • ' + d.posko + ' • ' + d.petugas + ' (' + d.tanggal + ')</div></div>' +
-            '<button type="button" data-solve-ggn="' + d.id_pelanggan + '" class="px-2.5 py-1 rounded-md bg-emerald-600 text-white font-semibold text-[11px] shrink-0">Selesaikan</button>' +
-          '</div>';
-        }).join('') || '<div class="text-emerald-700 font-medium">Tidak ada meter sementara/dummy melewati SLA.</div>';
-        document.querySelectorAll('[data-solve-ggn]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var idp = b.getAttribute('data-solve-ggn');
-            var g = state.gangguan.find(function (x) { return x.id_pelanggan === idp; });
-            if (g) g.status_tl = 'Diganti langsung';
-            addAudit('SELESAI_SLA', 'GANTI_METER', idp, 'Ditandai Diganti langsung via Backoffice');
-            renderSlaPage(); renderDashboard();
-            showToast('SLA IDPEL ' + idp + ' ditandai selesai.');
-          });
-        });
-
-        var pots = state.p2tl.filter(function (p) { return String(p.tahap_p2tl || '').toUpperCase().indexOf('REAL') === -1; });
-        document.getElementById('slaP2tlList').innerHTML = pots.map(function (p) {
-          return '<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-amber-50/70 border border-amber-200">' +
-            '<div><div class="font-bold text-slate-900">' + p.id_pelanggan + ' — ' + p.nama_pelanggan + '</div><div class="text-[11px] text-slate-600">' + p.regu + ' • ' + p.tanggal + ' • Est. ' + fmtRp(p.rupiah_ts) + '</div></div>' +
-            '<button type="button" data-solve-p2tl="' + p.id_pelanggan + '" class="px-2.5 py-1 rounded-md bg-[#005792] text-white font-semibold text-[11px] shrink-0">Realisasi</button>' +
-          '</div>';
-        }).join('') || '<div class="text-emerald-700 font-medium">Tidak ada Potensi P2TL menggantung.</div>';
-        document.querySelectorAll('[data-solve-p2tl]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var idp = b.getAttribute('data-solve-p2tl');
-            var p = state.p2tl.find(function (x) { return x.id_pelanggan === idp; });
-            if (p) p.tahap_p2tl = 'REALISASI';
-            addAudit('REALISASI_P2TL', 'P2TL', idp, 'Dinaikkan ke REALISASI via Radar SLA');
-            renderSlaPage(); renderDashboard();
-            showToast('Potensi P2TL ' + idp + ' dinaikkan ke REALISASI.');
-          });
-        });
-      }
-
-      function renderAkunPage() {
-        var kw = (document.getElementById('boUserSearch').value || '').trim().toLowerCase();
-        var rows = state.users.filter(function (u) {
-          if (!kw) return true;
-          return [u.username, u.nama, u.role, u.regu, u.status].join(' ').toLowerCase().indexOf(kw) !== -1;
-        });
-        document.getElementById('boUserCount').textContent = rows.length + ' akun';
-        document.getElementById('boUsersTableBody').innerHTML = rows.map(function (u) {
-          var isA = String(u.status || 'AKTIF').toUpperCase() === 'AKTIF';
-          var isSelf = String(u.username || '').toUpperCase() === 'ADMIN';
-          return '<tr class="hover:bg-slate-50">' +
-            '<td class="px-3 py-1.5 font-mono font-bold text-slate-800">' + u.username + '</td>' +
-            '<td class="px-3 py-1.5 font-semibold text-slate-900">' + u.nama + '</td>' +
-            '<td class="px-3 py-1.5"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">' + u.role + '</span></td>' +
-            '<td class="px-3 py-1.5 font-bold text-[#005792]">' + (u.regu || '-') + '</td>' +
-            '<td class="px-3 py-1.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' + (isA ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700') + '">' + u.status + '</span></td>' +
-            '<td class="px-3 py-1.5 text-right space-x-1">' +
-              '<button type="button" data-tog-u="' + u.username + '" class="px-2 py-0.5 rounded border border-slate-300 bg-white text-[10.5px] font-semibold">' + (isA ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
-              (isSelf ? '<span class="text-[10px] text-slate-400">Aktif</span>' : '<button type="button" data-del-u="' + u.username + '" class="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700 text-[10.5px] font-semibold">Hapus</button>') +
-            '</td>' +
-          '</tr>';
-        }).join('');
-
-        document.querySelectorAll('[data-tog-u]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var un = b.getAttribute('data-tog-u');
-            var u = state.users.find(function (x) { return x.username === un; });
-            if (!u) return;
-            u.status = u.status === 'AKTIF' ? 'NONAKTIF' : 'AKTIF';
-            addAudit('UBAH_STATUS_AKUN', 'AKUN_PETUGAS', un, 'Status -> ' + u.status);
-            renderAkunPage();
-            showToast('Status ' + un + ' diubah menjadi ' + u.status + '.');
-          });
-        });
-        document.querySelectorAll('[data-del-u]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var un = b.getAttribute('data-del-u');
-            state.users = state.users.filter(function (x) { return x.username !== un; });
-            addAudit('HAPUS_AKUN', 'AKUN_PETUGAS', un, 'Dihapus via Backoffice');
-            renderAkunPage();
-            showToast('Akun ' + un + ' dihapus & dicatat ke Audit Log.');
-          });
-        });
-      }
-
-      function renderAuditPage() {
-        var kw = (document.getElementById('auditSearch').value || '').trim().toLowerCase();
-        var rows = state.auditLogs.filter(function (a) {
-          if (!kw) return true;
-          return [a.waktu, a.admin, a.aksi, a.modul, a.target, a.detail].join(' ').toLowerCase().indexOf(kw) !== -1;
-        });
-        document.getElementById('auditCountBadge').textContent = rows.length + ' log';
-        document.getElementById('auditTableBody').innerHTML = rows.map(function (a) {
-          return '<tr class="hover:bg-slate-50">' +
-            '<td class="px-3 py-1.5 font-mono text-[11px] text-slate-600 tabular">' + a.waktu + '</td>' +
-            '<td class="px-3 py-1.5 font-semibold text-slate-800">' + a.admin + '</td>' +
-            '<td class="px-3 py-1.5"><span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 font-bold text-[10px]">' + a.aksi + '</span></td>' +
-            '<td class="px-3 py-1.5 text-slate-600">' + a.modul + '</td>' +
-            '<td class="px-3 py-1.5 font-mono font-semibold text-slate-800">' + a.target + '</td>' +
-            '<td class="px-3 py-1.5 text-slate-600">' + a.detail + '</td>' +
-          '</tr>';
-        }).join('');
-      }
-
-      function switchPage(pageKey) {
-        state.page = pageKey;
-        document.getElementById('topPageTitle').textContent = PAGE_TITLES[pageKey] || 'Dashboard';
-        ['dashboard', 'p2tl', 'gangguan', 'pengukuran', 'gudang', 'surat', 'sla', 'akun', 'dilkct', 'audit', 'settings'].forEach(function (k) {
-          document.getElementById('page-' + k).classList.toggle('hidden', k !== pageKey);
-        });
-        document.querySelectorAll('[data-page]').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-page') === pageKey);
-        });
-        document.getElementById('mobileDrawer').classList.add('hidden');
-        if (pageKey === 'dashboard') renderDashboard();
-        if (pageKey === 'p2tl') renderP2tlPage();
-        if (pageKey === 'gangguan') renderGangguanPage();
-        if (pageKey === 'pengukuran') renderPengukuranPage();
-        if (pageKey === 'gudang') renderGudangPage();
-        if (pageKey === 'surat') renderSuratPage();
-        if (pageKey === 'sla') renderSlaPage();
-        if (pageKey === 'akun') renderAkunPage();
-        if (pageKey === 'audit') renderAuditPage();
-      }
-
-      async function fetchLiveSupabase() {
-        if (!state.supaUrl || !state.supaKey) return false;
-        try {
-          var h = { apikey: state.supaKey, 'Content-Type': 'application/json' };
-          if (state.supaKey.indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + state.supaKey;
-          var base = state.supaUrl.replace(/\/+$/, '') + '/rest/v1/';
-          var res = await Promise.all([
-            fetch(base + 'rekap_p2tl_ringkas?select=*&order=tanggal.desc&limit=1500', { headers: h }).then(function (r) { return r.ok ? r.json() : null; }),
-            fetch(base + 'rekap_gangguan_ringkas?select=*&order=tanggal.desc&limit=1500', { headers: h }).then(function (r) { return r.ok ? r.json() : null; }),
-            fetch(base + 'rekap_pengukuran_ringkas?select=*&order=tanggal.desc&limit=500', { headers: h }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-            fetch(base + 'rpc/pfa_admin_list_users', { method: 'POST', headers: h, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-            fetch(base + 'rpc/pfa_get_db_stats', { method: 'POST', headers: h, body: '{}' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-          ]);
-          if (Array.isArray(res[0])) state.p2tl = res[0];
-          if (Array.isArray(res[1])) state.gangguan = res[1];
-          if (Array.isArray(res[2])) state.pengukuran = res[2];
-          if (Array.isArray(res[3]) && res[3].length) state.users = res[3];
-          if (res[4] && res[4].ok) {
-            state.dbStats = { usedMb: Number(res[4].used_mb), limitMb: Number(res[4].limit_mb), freeMb: Number(res[4].free_mb), usedPct: Number(res[4].used_pct) };
-          }
-          state.liveMode = true;
-          var pill = document.getElementById('connStatusPill');
-          pill.textContent = '● Live Supabase';
-          pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-          switchPage(state.page);
-          showToast('Terhubung LIVE (' + state.p2tl.length + ' P2TL, ' + state.gangguan.length + ' Ganti Meter, ' + state.users.length + ' Akun).');
-          return true;
-        } catch (e) {
-          showToast('Gagal koneksi Supabase — tetap di Mode Demo.');
-          return false;
-        }
-      }
-
-      // Sidebar & Mobile Drawer
-      var mobContainer = document.getElementById('mobileNavLinks');
-      document.querySelectorAll('#sidebarNav [data-page]').forEach(function (btn) {
-        btn.addEventListener('click', function () { switchPage(btn.getAttribute('data-page')); });
-        var clone = btn.cloneNode(true);
-        clone.addEventListener('click', function () { switchPage(clone.getAttribute('data-page')); });
-        mobContainer.appendChild(clone);
-      });
-      document.getElementById('btnMobileMenu').addEventListener('click', function () { document.getElementById('mobileDrawer').classList.remove('hidden'); });
-      document.getElementById('btnCloseMobileMenu').addEventListener('click', function () { document.getElementById('mobileDrawer').classList.add('hidden'); });
-
-      // Dashboard range & WA
-      document.querySelectorAll('#dashRangeGroup button[data-range]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          state.dashRange = b.getAttribute('data-range');
-          document.querySelectorAll('#dashRangeGroup button[data-range]').forEach(function (x) {
-            x.className = x.getAttribute('data-range') === state.dashRange ? 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#005792] text-white' : 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-600';
-          });
-          renderDashboard();
-        });
-      });
-      document.getElementById('btnCopyExecWa').addEventListener('click', function () {
-        var txt = '*REKAP EKSEKUTIF — PLN ULP PELABUHAN RATU*\n' +
-          'Ganti Meter: ' + document.getElementById('kpiDashGgn').textContent + ' (' + document.getElementById('kpiDashGgnSub').textContent + ')\n' +
-          'P2TL: ' + document.getElementById('kpiDashP2tl').textContent + ' (' + document.getElementById('kpiDashP2tlSub').textContent + ')\n' +
-          'Total TS: ' + document.getElementById('kpiDashTs').textContent + '\n' +
-          'Stok Meter Mentah: ' + document.getElementById('kpiDashGudang').textContent;
-        safeCopy(txt); showToast('Rekap Eksekutif WA disalin.');
-      });
-
-      // P2TL & Ganti Meter Date Ranges + Filters
-      document.querySelectorAll('#p2tlRangeChips button[data-prange]').forEach(function (b) {
-        b.addEventListener('click', function () { applyDateRangeInputs('p2tlDateFrom', 'p2tlDateTo', 'p2tlRangeChips', 'data-prange', b.getAttribute('data-prange'), renderP2tlPage); });
-      });
-      document.getElementById('p2tlDateFrom').addEventListener('change', renderP2tlPage);
-      document.getElementById('p2tlDateTo').addEventListener('change', renderP2tlPage);
-      document.getElementById('p2tlFilterTahap').addEventListener('change', renderP2tlPage);
-      document.getElementById('p2tlSearch').addEventListener('input', renderP2tlPage);
-
-      document.querySelectorAll('#ggnRangeChips button[data-grange]').forEach(function (b) {
-        b.addEventListener('click', function () { applyDateRangeInputs('ggnDateFrom', 'ggnDateTo', 'ggnRangeChips', 'data-grange', b.getAttribute('data-grange'), renderGangguanPage); });
-      });
-      document.getElementById('ggnDateFrom').addEventListener('change', renderGangguanPage);
-      document.getElementById('ggnDateTo').addEventListener('change', renderGangguanPage);
-      document.getElementById('ggnFilterStatus').addEventListener('change', renderGangguanPage);
-      document.getElementById('ggnSearch').addEventListener('input', renderGangguanPage);
-      document.getElementById('btnGgnDoubleToggle').addEventListener('click', function () {
-        state.ggnOnlyDouble = !state.ggnOnlyDouble;
-        this.className = state.ggnOnlyDouble ? 'px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold' : 'px-2.5 py-1 rounded-lg border border-rose-300 text-rose-700 bg-white text-xs font-semibold';
-        renderGangguanPage();
-      });
-
-      // Pengukuran filters
-      document.getElementById('ukrDateFrom').addEventListener('change', renderPengukuranPage);
-      document.getElementById('ukrDateTo').addEventListener('change', renderPengukuranPage);
-      document.getElementById('ukrSearch').addEventListener('input', renderPengukuranPage);
-
-      // CSV Exports
-      function exportCsv(filename, headers, rows) {
-        var csv = [headers.join(',')].concat(rows.map(function (r) {
-          return r.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(',');
-        })).join('\n');
-        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
-        showToast('File ' + filename + ' diunduh.');
-      }
-      document.getElementById('btnExportP2tlCsv').addEventListener('click', function () {
-        exportCsv('Rekap_P2TL_ULP_Pelabuhan_Ratu.csv', ['Tanggal','Tahap','IDPEL','Nama','Regu','Petugas','kWh','Rupiah_TS'],
-          state.p2tl.map(function (r) { return [r.tanggal, r.tahap_p2tl, r.id_pelanggan, r.nama_pelanggan, r.regu, r.petugas, r.kwh_kedapatan, r.rupiah_ts]; }));
-      });
-      document.getElementById('btnExportGgnCsv').addEventListener('click', function () {
-        exportCsv('Rekap_Ganti_Meter_ULP_Pelabuhan_Ratu.csv', ['Tanggal','Posko','IDPEL','Nama','Status_TL','Meter_Baru','Petugas'],
-          state.gangguan.map(function (g) { return [g.tanggal, g.posko, g.id_pelanggan, g.nama_pelanggan, g.status_tl, g.no_meter_baru, g.petugas]; }));
-      });
-      document.getElementById('btnExportUkrCsv').addEventListener('click', function () {
-        exportCsv('Rekap_Pengukuran_ULP_Pelabuhan_Ratu.csv', ['Tanggal','IDPEL','Nama','Tarif_Daya','FKM','Deviasi_kWh','Rata_CT','Petugas'],
-          state.pengukuran.map(function (u) { return [u.tanggal, u.id_pelanggan, u.nama_pelanggan, u.tarif_daya, u.fkm, u.deviasi_kwh, u.rata_ct, u.petugas]; }));
-      });
-
-      // Gudang Controls
-      document.getElementById('gTabPrb').addEventListener('click', function () {
-        state.gudangJenis = 'PRABAYAR';
-        this.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#005792] text-white';
-        document.getElementById('gTabPsk').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600';
-        renderGudangPage();
-      });
-      document.getElementById('gTabPsk').addEventListener('click', function () {
-        state.gudangJenis = 'PASCABAYAR';
-        this.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#005792] text-white';
-        document.getElementById('gTabPrb').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600';
-        renderGudangPage();
-      });
-      if (document.getElementById('gudangColsSelect')) document.getElementById('gudangColsSelect').addEventListener('change', function () { state.gudangCols = Number(this.value) || 5; renderGudangPage(); });
-      window.state = state; window.renderGudangPage = renderGudangPage; window.renderP2tlPage = renderP2tlPage; window.renderGangguanPage = renderGangguanPage;
-      document.getElementById('gudangFindInput').addEventListener('input', function () {
-        var q = this.value.trim().toLowerCase();
-        if (!q) { state.gudangHighlightId = null; renderGudangPage(); return; }
-        var found = state.palletDus.find(function (d) { return d.jenis === state.gudangJenis && (d.noDus.toLowerCase().indexOf(q) !== -1 || d.sampleMeter.indexOf(q) !== -1); });
-        state.gudangHighlightId = found ? found.id : null;
-        renderGudangPage();
-        if (found) showToast('Ketemu ' + found.noDus + ' di Lapis ' + found.lapis + ', Kolom ' + found.kolom + '.');
-      });
-
-      // Surat Masuk Sim
-      if (document.getElementById('btnSimSuratBaru')) document.getElementById('btnSimSuratBaru').addEventListener('click', function () {
-        var n = state.suratMasuk.length + 7;
-        state.suratMasuk.unshift({ noAgenda: 'SM/PLRT/202611/0' + n, waktu: 'Baru saja', pengirim: 'Pelanggan / Instansi Lokal', perihal: 'Surat Pengaduan & Permohonan Cek APP', tujuan: 'Admin & SPV TE', prioritas: 'PENTING', security: 'Security Piket', status: 'MENUNGGU' });
-        updateBadges(); renderSuratPage(); renderDashboard();
-        showToast('Surat masuk baru tercatat -> Lonceng Admin menyala.');
-      });
-
-      // Akun Petugas
-      document.getElementById('boUserSearch').addEventListener('input', renderAkunPage);
-      document.getElementById('btnBoAddUser').addEventListener('click', function () {
-        var u = document.getElementById('boNewUser').value.trim().toUpperCase();
-        var n = document.getElementById('boNewNama').value.trim().toUpperCase();
-        var r = document.getElementById('boNewRole').value;
-        var rg = document.getElementById('boNewRegu').value.trim().toUpperCase();
-        if (!u || !n) { showToast('Isi Username dan Nama Lengkap terlebih dahulu.'); return; }
-        state.users.unshift({ username: u, nama: n, role: r, regu: rg, status: 'AKTIF' });
-        addAudit('TAMBAH_AKUN', 'AKUN_PETUGAS', u, n + ' (' + r + ' / ' + (rg || '-') + ')');
-        document.getElementById('boNewUser').value = '';
-        document.getElementById('boNewNama').value = '';
-        document.getElementById('boNewPass').value = '';
-        document.getElementById('boNewRegu').value = '';
-        renderAkunPage();
-        showToast('Akun ' + u + ' berhasil ditambahkan.');
-      });
-
-      // Upload DIL/KCT CSV simulation
-      document.getElementById('btnRunCsvUpload').addEventListener('click', function () {
-        var fInp = document.getElementById('csvFileInput');
-        var target = document.getElementById('csvTargetSel').value;
-        var wrap = document.getElementById('csvProgressWrap');
-        var bar = document.getElementById('csvProgBar');
-        var pct = document.getElementById('csvProgPct');
-        var lbl = document.getElementById('csvProgLabel');
-        wrap.classList.remove('hidden');
-        var fname = (fInp.files && fInp.files[0]) ? fInp.files[0].name : (target + '_sample.csv');
-        var p = 0;
-        var iv = setInterval(function () {
-          p += 25;
-          bar.style.width = p + '%'; pct.textContent = p + '%';
-          lbl.textContent = p < 100 ? ('Mengunggah batch ' + fname + ' ke ' + target + '...') : ('Selesai Upsert ' + fname + ' ke ' + target + '!');
-          if (p >= 100) {
-            clearInterval(iv);
-            addAudit('UPLOAD_CSV', target.toUpperCase(), fname, 'Batch Upsert selesai');
-            showToast('Upload CSV ke ' + target + ' selesai.');
-          }
-        }, 220);
-      });
-
-      // Audit Search
-      document.getElementById('auditSearch').addEventListener('input', renderAuditPage);
-
-      // Settings & Portable Config
-      document.getElementById('btnSaveOtaCfg').addEventListener('click', function () {
-        var pv = document.getElementById('setProdVer').value.trim();
-        var bv = document.getElementById('setBetaVer').value.trim();
-        addAudit('UPDATE_OTA', 'SETTINGS', 'BETA=' + bv, 'PROD=' + pv);
-        showToast('Pengaturan versi OTA disimpan (Beta ' + bv + ' / Prod ' + pv + ').');
-      });
-      document.getElementById('btnPromoteBeta').addEventListener('click', function () {
-        var bv = document.getElementById('setBetaVer').value.trim();
-        document.getElementById('setProdVer').value = bv;
-        addAudit('PROMOTE_OTA', 'SETTINGS', 'PROD=' + bv, 'Promosi Beta ke seluruh petugas');
-        showToast('Versi Beta ' + bv + ' dipromosikan menjadi Produksi!');
-      });
-      document.getElementById('btnExportPortable').addEventListener('click', function () {
-        var cfgObj = {
-          app: 'PFA_BACKOFFICE_PORTABLE',
-          unit: 'PLN ULP Pelabuhan Ratu',
-          supaUrl: state.supaUrl,
-          supaKey: state.supaKey,
-          gasUrl: document.getElementById('setGasUrl').value.trim(),
-          prodVer: document.getElementById('setProdVer').value.trim(),
-          betaVer: document.getElementById('setBetaVer').value.trim(),
-          trigger03: document.getElementById('chkTrig03').checked,
-          trigger17: document.getElementById('chkTrig17').checked
-        };
-        var blob = new Blob([JSON.stringify(cfgObj, null, 2)], { type: 'application/json' });
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pfa-backoffice-portable-config.json'; a.click();
-        showToast('File pfa-backoffice-portable-config.json diunduh.');
-      });
-      document.getElementById('impPortableFile').addEventListener('change', function (ev) {
-        var file = ev.target && ev.target.files && ev.target.files[0];
-        if (!file) return;
-        var rd = new FileReader();
-        rd.onload = function () {
-          try {
-            var o = JSON.parse(String(rd.result || '{}'));
-            if (o.supaUrl) { state.supaUrl = o.supaUrl; document.getElementById('cfgSupaUrl').value = o.supaUrl; }
-            if (o.supaKey) { state.supaKey = o.supaKey; document.getElementById('cfgSupaKey').value = o.supaKey; }
-            if (o.gasUrl) document.getElementById('setGasUrl').value = o.gasUrl;
-            if (o.prodVer) document.getElementById('setProdVer').value = o.prodVer;
-            if (o.betaVer) document.getElementById('setBetaVer').value = o.betaVer;
-            try { localStorage.setItem('pfa_bo_supa_v1', JSON.stringify({ url: state.supaUrl, key: state.supaKey })); } catch (eS) {}
-            showToast('Konfigurasi Portable berhasil diimpor!');
-            if (state.supaUrl && state.supaKey) fetchLiveSupabase();
-          } catch (eJ) { showToast('File konfigurasi tidak valid.'); }
-        };
-        rd.readAsText(file);
-        ev.target.value = '';
-      });
-
-      // Bell & Config Modals
-      document.getElementById('btnOpenBell').addEventListener('click', function () {
-        var items = [];
-        state.approvals.filter(function (a) { return a.status === 'MENUNGGU'; }).forEach(function (a) {
-          items.push('<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200"><div class="font-bold text-amber-900">Approval Meter: ' + a.noTrx + '</div><div class="text-slate-600">' + a.dus + ' (' + a.qty + ' unit) untuk ' + a.tujuan + '</div></div>');
-        });
-        state.suratMasuk.filter(function (s) { return s.status === 'MENUNGGU'; }).forEach(function (s) {
-          items.push('<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200"><div class="font-bold text-rose-800">Surat Masuk: ' + s.noAgenda + '</div><div class="text-slate-600">' + s.pengirim + ' — ' + s.perihal + '</div></div>');
-        });
-        document.getElementById('bellListBody').innerHTML = items.join('') || '<div class="text-center text-slate-400 py-4">Semua notifikasi sudah ditangani.</div>';
-        var m = document.getElementById('modalBell'); m.classList.remove('hidden'); m.classList.add('flex');
-      });
-      document.getElementById('btnCloseBell').addEventListener('click', function () {
-        var m = document.getElementById('modalBell'); m.classList.add('hidden'); m.classList.remove('flex');
-      });
-
-      document.getElementById('btnOpenConfig').addEventListener('click', function () {
-        var m = document.getElementById('modalConfig'); m.classList.remove('hidden'); m.classList.add('flex');
-      });
-      document.getElementById('btnCloseConfig').addEventListener('click', function () {
-        var m = document.getElementById('modalConfig'); m.classList.add('hidden'); m.classList.remove('flex');
-      });
-      document.getElementById('btnUseDemo').addEventListener('click', function () {
-        state.liveMode = false;
-        state.p2tl = DEMO_P2TL.slice(); state.gangguan = DEMO_GGN.slice(); state.pengukuran = DEMO_UKR.slice(); state.users = DEMO_USERS.slice();
-        var m = document.getElementById('modalConfig'); m.classList.add('hidden'); m.classList.remove('flex');
-        switchPage(state.page);
-        showToast('Beralih ke Mode Demo.');
-      });
-      document.getElementById('btnSaveSupa').addEventListener('click', function () {
-        state.supaUrl = document.getElementById('cfgSupaUrl').value.trim();
-        state.supaKey = document.getElementById('cfgSupaKey').value.trim();
-        try { localStorage.setItem('pfa_bo_supa_v1', JSON.stringify({ url: state.supaUrl, key: state.supaKey })); } catch (e) {}
-        var m = document.getElementById('modalConfig'); m.classList.add('hidden'); m.classList.remove('flex');
-        fetchLiveSupabase();
-      });
-      document.getElementById('btnRefreshAll').addEventListener('click', function () {
-        if (state.liveMode) fetchLiveSupabase();
-        else { switchPage(state.page); showToast('Data diperbarui.'); }
-      });
-
-      try {
-        var saved = localStorage.getItem('pfa_bo_supa_v1');
-        if (saved) {
-          var o = JSON.parse(saved);
-          if (o && o.url && o.key) {
-            state.supaUrl = o.url; state.supaKey = o.key;
-            document.getElementById('cfgSupaUrl').value = o.url;
-            document.getElementById('cfgSupaKey').value = o.key;
-            fetchLiveSupabase();
-          }
-        }
-      } catch (e) {}
-
-      updateBadges();
-      renderDashboard();
-    })();
-  </script>
-
-  <!-- MODAL INSERT DUS / NOMET SUPER (BACKOFFICE PC v2.4.1) -->
-  <div id="boInsertNometModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden text-xs">
-      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
-        <div>
-          <h3 class="font-bold text-sm">Insert Dus / Nomor Meter Baru (PC)</h3>
-          <p class="text-[11px] text-slate-300">Paste massal dari Excel/WA atau unggah foto label dus (AI OCR)</p>
-        </div>
-        <button id="boInsClose" type="button" class="text-slate-300 hover:text-white text-lg font-bold">&times;</button>
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div><label class="font-bold text-slate-500">Palet</label><input id="insPalet" value="PALET-1" class="bo-input w-full px-2.5 py-1.5 mt-1"></div>
+        <div><label class="font-bold text-slate-500">No. Dus</label><input id="insNoDus" placeholder="DUS-001" class="bo-input w-full px-2.5 py-1.5 mt-1"></div>
+        <div><label class="font-bold text-slate-500">Jenis</label><select id="insJenis" class="bo-input w-full px-2.5 py-1.5 mt-1"><option value="PRABAYAR">PRABAYAR</option><option value="PASCABAYAR">PASCABAYAR</option></select></div>
+        <div><label class="font-bold text-slate-500">Fasa</label><select id="insFasa" class="bo-input w-full px-2.5 py-1.5 mt-1"><option value="1P">1P</option><option value="3P SL">3P SL</option><option value="3P STL">3P STL</option></select></div>
+        <div><label class="font-bold text-slate-500">Lapis</label><input id="insLapis" type="number" value="1" class="bo-input w-full px-2.5 py-1.5 mt-1"></div>
+        <div><label class="font-bold text-slate-500">Kolom</label><input id="insKolom" type="number" value="1" class="bo-input w-full px-2.5 py-1.5 mt-1"></div>
       </div>
-      <div class="p-4 space-y-2.5">
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block font-bold text-slate-600 mb-1">Jenis Meter</label>
-            <select id="boInsJenis" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold">
-              <option value="PRABAYAR">PRABAYAR</option>
-              <option value="PASCABAYAR">PASCABAYAR</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-600 mb-1">Fasa / Tipe</label>
-            <select id="boInsFasa" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold">
-              <option value="1P">1P</option>
-              <option value="3P">3P</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-600 mb-1">Palet Tujuan</label>
-            <input id="boInsPalet" type="text" value="PALET 1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 uppercase font-bold">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-600 mb-1">No. Dus *</label>
-            <input id="boInsDus" type="text" placeholder="DUS-PRB-001" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 uppercase font-bold">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-600 mb-1">Lapis (1=Bawah)</label>
-            <input id="boInsLapis" type="number" min="1" value="1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-600 mb-1">Kolom</label>
-            <input id="boInsKolom" type="number" min="1" value="1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300">
-          </div>
-        </div>
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <label class="font-bold text-slate-700">Daftar Nomor Meter (1 baris / koma / spasi)</label>
-          <label class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer">
-            Upload Foto Label (AI OCR)
-            <input id="boInsOcrFile" type="file" accept="image/*" multiple class="hidden">
-          </label>
-        </div>
-        <textarea id="boInsMetersTa" rows="5" placeholder="Paste daftar nomor meter dari Excel / WA di sini..." class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-mono"></textarea>
-        <div class="flex items-center justify-between">
-          <span id="boInsUnitCnt" class="font-bold text-sky-700">0 unit terbaca</span>
-          <div class="flex gap-2">
-            <button id="boInsCancel" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">Batal</button>
-            <button id="boInsSaveBtn" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Simpan ke Supabase</button>
-          </div>
-        </div>
+      <div class="text-xs">
+        <label class="font-bold text-slate-500 block mb-1">Scan Foto Label Dus dengan AI (Opsional)</label>
+        <input id="insOcrFile" type="file" accept="image/*" class="text-xs">
+      </div>
+      <div class="text-xs">
+        <label class="font-bold text-slate-500 block mb-1">Daftar Nomor Meter (1 baris / spasi / koma per nomor)</label>
+        <textarea id="insMeterList" rows="5" placeholder="Paste atau scan nomor meter di sini..." class="bo-input w-full p-2.5 font-mono text-xs"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btnSaveInsDus" type="button" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">Simpan ke Gudang Live</button>
       </div>
     </div>
   </div>
 
-  <script>
-    (function () {
-      var boExtra = { palet: 'PALET 1', palets: ['PALET 1'], layers: 5, fasa: 'ALL', perms: null };
-      var BO_PERM_MODS = {
-        gangguan: 'Input Meter Rusak', pengukuran: 'Pengukuran Deviasi', p2tl: 'Potensi P2TL',
-        chatbot: 'Asisten AI Lapangan', kct: 'Cek KCT', material: 'Keluar Masuk Material',
-        gudang_meter: 'Nomor Meter', surat_masuk: 'Surat Masuk'
-      };
-      var BO_PERM_ROLES = [
-        { k: 'PETUGAS_YANTEK', l: 'Yantek' }, { k: 'PETUGAS_P2TL', l: 'P2TL' },
-        { k: 'PETUGAS_YANBUNG', l: 'Yanbung' }, { k: 'OPERATOR_MATERIAL', l: 'Op. Mat' },
-        { k: 'SECURITY', l: 'Security' }, { k: 'ADMIN_GUDANG', l: 'Adm. Gdg' }, { k: 'TAMU', l: 'Tamu' }
-      ];
+  <!-- ==================== PRINT EXECUTIVE REPORT & TOAST ==================== -->
+  <div id="boPrintReport"></div>
+  <div id="boToast" class="fixed bottom-5 right-5 z-[120] opacity-0 pointer-events-none"></div>
 
-      async function boCallGas(payload) {
-        var url = (document.getElementById('setGasUrl') && document.getElementById('setGasUrl').value.trim()) || localStorage.getItem('pfa_bo_gas_url') || '';
-        if (!url) throw new Error('Isi URL GAS WebApp Endpoint di menu Setting terlebih dahulu.');
-        localStorage.setItem('pfa_bo_gas_url', url);
-        var resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-        return await resp.json();
-      }
+  <!-- ==================== EXTERNAL LIBS & MODULAR SCRIPTS ==================== -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-      function syncInsFasaOpts() {
-        var j = document.getElementById('boInsJenis').value;
-        var sel = document.getElementById('boInsFasa');
-        var opts = j === 'PASCABAYAR' ? ['1P', '3P SL', '3P STL'] : ['1P', '3P'];
-        sel.innerHTML = opts.map(function (o) { return '<option value="' + o + '">' + o + '</option>'; }).join('');
-      }
-
-      function renderBoPermMatrix(map) {
-        var wrap = document.getElementById('boPermMatrixWrap');
-        if (!wrap) return;
-        var m = map || boExtra.perms || {
-          gangguan: ['PETUGAS_YANTEK', 'PETUGAS_P2TL'], pengukuran: ['PETUGAS_YANTEK', 'PETUGAS_P2TL'],
-          p2tl: ['PETUGAS_P2TL'], chatbot: ['PETUGAS_YANTEK', 'PETUGAS_P2TL', 'SECURITY'],
-          kct: ['PETUGAS_YANTEK', 'PETUGAS_P2TL', 'SECURITY'], material: ['OPERATOR_MATERIAL', 'SECURITY', 'ADMIN_GUDANG'],
-          gudang_meter: ['OPERATOR_MATERIAL', 'ADMIN_GUDANG', 'SECURITY'], surat_masuk: ['SECURITY', 'ADMIN_GUDANG']
-        };
-        boExtra.perms = m;
-        var th = BO_PERM_ROLES.map(function (r) { return '<th class="px-2 py-1.5 text-center border bg-slate-50">' + r.l + '</th>'; }).join('');
-        var trs = Object.keys(BO_PERM_MODS).map(function (mk) {
-          var arr = Array.isArray(m[mk]) ? m[mk] : [];
-          var tds = BO_PERM_ROLES.map(function (r) {
-            return '<td class="px-2 py-1.5 text-center border"><input type="checkbox" class="bo-perm-chk accent-[#005792]" data-mod="' + mk + '" data-role="' + r.k + '" ' + (arr.indexOf(r.k) !== -1 ? 'checked' : '') + '></td>';
-          }).join('');
-          return '<tr><td class="px-2.5 py-1.5 font-semibold border bg-white">' + BO_PERM_MODS[mk] + '</td>' + tds + '<td class="px-2 py-1.5 text-center border"><input type="checkbox" checked disabled></td></tr>';
-        }).join('');
-        wrap.innerHTML = '<table class="w-full border-collapse text-[11px]"><thead><tr><th class="px-2.5 py-1.5 text-left border bg-slate-50">Modul</th>' + th + '<th class="px-2 py-1.5 text-center border bg-slate-50">ADMIN</th></tr></thead><tbody>' + trs + '</tbody></table>';
-      }
-
-      function exportGudangCsv_() {
-        var rows = (window.state && Array.isArray(window.state.gudang)) ? window.state.gudang : [];
-        var csv = ['NO_DUS,PALET,JENIS,FASA,LAPIS,KOLOM,JUMLAH_UNIT,DAFTAR_NOMET'];
-        rows.forEach(function (d) {
-          var ms = Array.isArray(d.meters) ? d.meters.join(' | ') : '';
-          csv.push([d.noDus || d.no_dus || '', d.palet || d.palet_nama || 'PALET 1', d.jenis || '', d.fasa || '', d.lapis || d.posisi_lapis || 1, d.kolom || d.posisi_kolom || 1, (d.meters || []).length, '"' + ms.replace(/"/g, '""') + '"'].join(','));
-        });
-        var blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'stok_gudang_nomet_' + new Date().toISOString().slice(0, 10) + '.csv';
-        a.click();
-      }
-
-      window.addEventListener('DOMContentLoaded', function () {
-        var savedGas = localStorage.getItem('pfa_bo_gas_url');
-        if (savedGas && document.getElementById('setGasUrl')) document.getElementById('setGasUrl').value = savedGas;
-        renderBoPermMatrix();
-
-        var insModal = document.getElementById('boInsertNometModal');
-        function openIns() {
-          syncInsFasaOpts();
-          document.getElementById('boInsPalet').value = boExtra.palet;
-          insModal.classList.remove('hidden'); insModal.classList.add('flex');
-        }
-        function closeIns() { insModal.classList.add('hidden'); insModal.classList.remove('flex'); }
-
-        var bIns = document.getElementById('boBtnInsertNomet'); if (bIns) bIns.onclick = openIns;
-        var bCls = document.getElementById('boInsClose'); if (bCls) bCls.onclick = closeIns;
-        var bCan = document.getElementById('boInsCancel'); if (bCan) bCan.onclick = closeIns;
-        var sJen = document.getElementById('boInsJenis'); if (sJen) sJen.onchange = syncInsFasaOpts;
-
-        var ta = document.getElementById('boInsMetersTa');
-        if (ta) {
-          ta.oninput = function () {
-            var list = String(ta.value || '').split(/[\s,;]+/).map(function (s) { return s.replace(/[^0-9A-Za-z]/g, '').toUpperCase(); }).filter(function (s) { return s.length >= 6; });
-            document.getElementById('boInsUnitCnt').textContent = list.length + ' unit terbaca';
-          };
-        }
-
-        var ocrIn = document.getElementById('boInsOcrFile');
-        if (ocrIn) {
-          ocrIn.onchange = function (ev) {
-            var f = ev.target && ev.target.files && ev.target.files[0];
-            if (!f) return;
-            var rd = new FileReader();
-            rd.onload = async function () {
-              try {
-                var r = await boCallGas({ action: 'admin_scan_dus_ai', imageBase64: String(rd.result || '') });
-                if (r && r.status === 'success' && Array.isArray(r.meters)) {
-                  if (r.noDus) document.getElementById('boInsDus').value = r.noDus;
-                  ta.value = r.meters.join('\n');
-                  ta.oninput();
-                  alert('AI OCR berhasil membaca ' + r.meters.length + ' nomor meter!');
-                } else {
-                  alert((r && r.message) || 'AI OCR gagal membaca label dus.');
-                }
-              } catch (e) { alert('Gagal OCR: ' + (e.message || e)); }
-            };
-            rd.readAsDataURL(f);
-            ev.target.value = '';
-          };
-        }
-
-        var bSaveIns = document.getElementById('boInsSaveBtn');
-        if (bSaveIns) {
-          bSaveIns.onclick = async function () {
-            var nd = document.getElementById('boInsDus').value.trim().toUpperCase();
-            var list = String(ta.value || '').split(/[\s,;]+/).map(function (s) { return s.replace(/[^0-9A-Za-z]/g, '').toUpperCase(); }).filter(function (s) { return s.length >= 6; });
-            if (!nd || !list.length) { alert('Isi No. Dus & minimal 1 nomor meter (>=6 karakter).'); return; }
-            bSaveIns.disabled = true; bSaveIns.textContent = 'Menyimpan...';
-            try {
-              var r = await boCallGas({
-                action: 'gudang_simpan_dus_mentah',
-                data: {
-                  no_dus: nd, palet_nama: document.getElementById('boInsPalet').value.trim().toUpperCase() || 'PALET 1',
-                  jenis: document.getElementById('boInsJenis').value,
-                  fasa: document.getElementById('boInsFasa').value,
-                  merk: '',
-                  posisi_lapis: Number(document.getElementById('boInsLapis').value) || 1,
-                  posisi_kolom: Number(document.getElementById('boInsKolom').value) || 1,
-                  meters: list
-                }
-              });
-              alert((r && r.message) || 'Selesai.');
-              if (r && r.status === 'success') { ta.value = ''; closeIns(); }
-            } catch (e) { alert(e.message || e); }
-            finally { bSaveIns.disabled = false; bSaveIns.textContent = 'Simpan ke Supabase'; }
-          };
-        }
-
-        // Export CSV buttons
-        var bExp1 = document.getElementById('boBtnExportGudangCsv'); if (bExp1) bExp1.onclick = exportGudangCsv_;
-        var bExp2 = document.getElementById('boExportAllGudangBtn'); if (bExp2) bExp2.onclick = exportGudangCsv_;
-
-        // Col & Layer steppers
-        var cDec = document.getElementById('boColDec'), cInc = document.getElementById('boColInc'), cLbl = document.getElementById('boColLbl');
-        var lDec = document.getElementById('boLayDec'), lInc = document.getElementById('boLayInc'), lLbl = document.getElementById('boLayLbl');
-        if (cDec && cInc) {
-          cDec.onclick = function () { if (window.state) { window.state.gudangCols = Math.max(1, (window.state.gudangCols || 5) - 1); cLbl.textContent = window.state.gudangCols + ' Kol'; if (typeof window.renderGudangPage === 'function') window.renderGudangPage(); } };
-          cInc.onclick = function () { if (window.state) { window.state.gudangCols = Math.min(12, (window.state.gudangCols || 5) + 1); cLbl.textContent = window.state.gudangCols + ' Kol'; if (typeof window.renderGudangPage === 'function') window.renderGudangPage(); } };
-        }
-        if (lDec && lInc) {
-          lDec.onclick = function () { boExtra.layers = Math.max(1, boExtra.layers - 1); lLbl.textContent = boExtra.layers + ' Lps'; };
-          lInc.onclick = function () { boExtra.layers = Math.min(20, boExtra.layers + 1); lLbl.textContent = boExtra.layers + ' Lps'; };
-        }
-
-        // Multi-palet add
-        var addP = document.getElementById('boAddPaletBtn'), selP = document.getElementById('boPaletSelect');
-        if (addP && selP) {
-          addP.onclick = function () {
-            var nm = window.prompt('Nama Palet Baru:', 'PALET ' + (boExtra.palets.length + 1));
-            if (!nm || !nm.trim()) return;
-            nm = nm.trim().toUpperCase();
-            if (boExtra.palets.indexOf(nm) === -1) {
-              boExtra.palets.push(nm);
-              var opt = document.createElement('option'); opt.value = nm; opt.textContent = nm; selP.appendChild(opt);
-            }
-            selP.value = nm; boExtra.palet = nm;
-          };
-          selP.onchange = function () { boExtra.palet = selP.value; };
-        }
-
-        // Role Matrix GAS Load & Save
-        var bLoadP = document.getElementById('boLoadPermsBtn');
-        if (bLoadP) {
-          bLoadP.onclick = async function () {
-            try {
-              var r = await boCallGas({ action: 'admin_get_module_permissions', adminRole: 'ADMIN' });
-              if (r && r.permissions) { renderBoPermMatrix(r.permissions); alert('Hak akses modul dimuat dari GAS.'); }
-              else alert((r && r.message) || 'Gagal memuat hak akses.');
-            } catch (e) { alert(e.message || e); }
-          };
-        }
-        var bSaveP = document.getElementById('boSavePermsBtn');
-        if (bSaveP) {
-          bSaveP.onclick = async function () {
-            var nextMap = {};
-            Object.keys(BO_PERM_MODS).forEach(function (k) { nextMap[k] = []; });
-            document.querySelectorAll('.bo-perm-chk:checked').forEach(function (chk) {
-              var mk = chk.getAttribute('data-mod'), rk = chk.getAttribute('data-role');
-              if (nextMap[mk]) nextMap[mk].push(rk);
-            });
-            try {
-              var r = await boCallGas({ action: 'admin_save_module_permissions', adminRole: 'ADMIN', permissions: nextMap });
-              alert((r && r.message) || 'Hak akses tersimpan.');
-            } catch (e) { alert(e.message || e); }
-          };
-        }
-
-        // 1-Way Backup Supabase -> Sheets
-        var bBak = document.getElementById('boBackupSupaToSheetBtn');
-        if (bBak) {
-          bBak.onclick = async function () {
-            if (!window.confirm('Jalankan Backup 1-arah dari Supabase ke Google Sheets sekarang?')) return;
-            bBak.disabled = true; bBak.textContent = 'Membackup...';
-            try {
-              var r = await boCallGas({ action: 'admin_sync_supabase_to_sheets', adminRole: 'ADMIN' });
-              alert((r && r.message) || 'Backup selesai.');
-            } catch (e) { alert(e.message || e); }
-            finally { bBak.disabled = false; bBak.textContent = 'Backup Sekarang (Supabase -> Sheets)'; }
-          };
-        }
-      });
-    })();
-  </script>
-
-  <!-- FULL-SCREEN LOGIN GATE BACKOFFICE v2.4.1 -->
-  <div id="boLoginGate" class="fixed inset-0 z-[90] flex items-center justify-center p-4" style="background:linear-gradient(135deg,#002b54 0%,#005792 60%,#0077b6 100%);">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden text-xs">
-      <div class="bg-slate-900 text-white px-5 py-4 text-center">
-        <div class="text-amber-400 font-extrabold text-[11px] tracking-widest uppercase">PLN ULP Pelabuhan Ratu</div>
-        <h2 class="text-base font-extrabold mt-0.5">PFA Backoffice &amp; Command Center</h2>
-        <p class="text-[11px] text-slate-300 mt-0.5">Masuk menggunakan akun Admin / Manajer / SPV</p>
-      </div>
-      <div class="p-5 space-y-3">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Username</label>
-          <input id="boLoginUser" type="text" placeholder="Username Admin" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold">
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Password</label>
-          <input id="boLoginPass" type="password" placeholder="••••••••" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">
-        </div>
-        <div id="boLoginGasWrap" class="hidden">
-          <label class="block font-bold text-slate-700 mb-1">URL GAS WebApp (Unit)</label>
-          <input id="boLoginGasUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-[11px] font-mono">
-        </div>
-        <div id="boLoginErr" class="hidden p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-[11px]"></div>
-        <button id="boLoginSubmitBtn" type="button" class="w-full py-2.5 rounded-lg bg-[#005792] hover:bg-[#003f6b] text-white font-bold text-xs shadow">Masuk Backoffice (Live)</button>
-        <div class="text-center text-[10px] text-slate-400 pt-1">Pengembang: JODI SETIAWAN — PLN ULP Pelabuhan Ratu</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL EDIT DATA LAPORAN PETUGAS (P2TL & GANGGUAN) -->
-  <div id="boEditReportModal" class="fixed inset-0 bg-slate-900/60 z-[80] hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden text-xs">
-      <div class="bg-[#005792] text-white px-4 py-3 flex items-center justify-between">
-        <h3 id="boEditRepTitle" class="font-bold text-sm">Edit Data Laporan Petugas</h3>
-        <button id="boEditRepClose" type="button" class="text-white/80 hover:text-white text-lg font-bold">&times;</button>
-      </div>
-      <div id="boEditRepBody" class="p-4 space-y-2.5"></div>
-      <div class="px-4 py-3 bg-slate-50 border-t flex justify-end gap-2">
-        <button id="boEditRepCancel" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">Batal</button>
-        <button id="boEditRepSave" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Simpan Perubahan</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      var SESS_KEY = 'pfa_bo_session_v1';
-      var editCtx = null;
-
-      function getSess() {
-        try { return JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch (e) { return null; }
-      }
-      function setSess(s) {
-        if (s) localStorage.setItem(SESS_KEY, JSON.stringify(s));
-        else localStorage.removeItem(SESS_KEY);
-      }
-
-      async function boGasReq(payload) {
-        var url = (document.getElementById('setGasUrl') && document.getElementById('setGasUrl').value.trim()) ||
-                  (document.getElementById('boLoginGasUrl') && document.getElementById('boLoginGasUrl').value.trim()) ||
-                  localStorage.getItem('pfa_bo_gas_url') || '';
-        if (!url) throw new Error('URL GAS WebApp Endpoint belum diisi.');
-        localStorage.setItem('pfa_bo_gas_url', url);
-        var s = getSess();
-        if (s && s.token && !payload.sessionToken) payload.sessionToken = s.token;
-        if (s && s.user && !payload.adminRole) payload.adminRole = s.user.role;
-        var resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-        return await resp.json();
-      }
-
-      function applySessionUi() {
-        var s = getSess();
-        var gate = document.getElementById('boLoginGate');
-        var pill = document.getElementById('boUserPill');
-        if (s && s.user) {
-          if (gate) gate.classList.add('hidden');
-          if (pill) {
-            pill.textContent = (s.user.nama || s.user.username || 'Admin') + ' (' + (s.user.role || 'ADMIN') + ')';
-            pill.classList.remove('hidden');
-          }
-        } else {
-          if (gate) gate.classList.remove('hidden');
-          var savedGas = localStorage.getItem('pfa_bo_gas_url') || '';
-          if (document.getElementById('boLoginGasUrl') && savedGas) document.getElementById('boLoginGasUrl').value = savedGas;
-        }
-      }
-
-      function openEditModal(type, row) {
-        editCtx = { type: type, row: row };
-        var modal = document.getElementById('boEditReportModal');
-        var body = document.getElementById('boEditRepBody');
-        var title = document.getElementById('boEditRepTitle');
-        if (type === 'p2tl') {
-          title.textContent = 'Edit Laporan P2TL — ' + (row.id_pelanggan || '-');
-          body.innerHTML =
-            '<div class="grid grid-cols-2 gap-2">' +
-              '<div><label class="block font-bold text-slate-600 mb-1">Tahap</label><select id="erTahap" class="w-full px-2 py-1.5 rounded border"><option value="POTENSI"' + (String(row.tahap_p2tl || '').toUpperCase().indexOf('REAL') === -1 ? ' selected' : '') + '>POTENSI</option><option value="REALISASI"' + (String(row.tahap_p2tl || '').toUpperCase().indexOf('REAL') !== -1 ? ' selected' : '') + '>REALISASI</option></select></div>' +
-              '<div><label class="block font-bold text-slate-600 mb-1">Golongan</label><input id="erGol" value="' + (row.golongan_pelanggaran || row.golongan || 'P2') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
-              '<div><label class="block font-bold text-slate-600 mb-1">kWh Kedapatan</label><input id="erKwh" type="number" value="' + (Number(row.kwh_kedapatan) || 0) + '" class="w-full px-2 py-1.5 rounded border"></div>' +
-              '<div><label class="block font-bold text-slate-600 mb-1">Rupiah TS</label><input id="erRp" type="number" value="' + (Number(row.rupiah_ts) || 0) + '" class="w-full px-2 py-1.5 rounded border"></div>' +
-              '<div><label class="block font-bold text-slate-600 mb-1">Regu</label><input id="erRegu" value="' + (row.regu || '') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
-              '<div><label class="block font-bold text-slate-600 mb-1">Petugas</label><input id="erPetugas" value="' + (row.petugas || '') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
-            '</div>';
-        } else {
-          title.textContent = 'Edit Laporan Ganti Meter — ' + (row.id_pelanggan || '-');
-          body.innerHTML =
-            '<div class="grid grid-cols-2 gap-2">' +
-              '<div class="col-span-2"><label class="block font-bold text-slate-600 mb-1">Nama Pelanggan</label><input id="erNama" value="' + (row.nama_pelanggan || '') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
-              '<div><label class="block font-bold text-slate-600 mb-1">Status TL</label><input id="erStatus" value="' + (row.status_tl || '') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
-              '<div><label class="block font-bold text-slate-600 mb-1">Posko</label><input id="erPosko" value="' + (row.posko || '') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
-              '<div><label class="block font-bold text-slate-600 mb-1">No. Meter Baru</label><input id="erMtrBaru" value="' + (row.no_meter_baru || '') + '" class="w-full px-2 py-1.5 rounded border font-mono"></div>' +
-              '<div><label class="block font-bold text-slate-600 mb-1">Petugas</label><input id="erPetugas" value="' + (row.petugas || '') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
-            '</div>';
-        }
-        modal.classList.remove('hidden'); modal.classList.add('flex');
-      }
-
-      function closeEditModal() {
-        var modal = document.getElementById('boEditReportModal');
-        if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
-        editCtx = null;
-      }
-
-      window.addEventListener('DOMContentLoaded', function () {
-        applySessionUi();
-
-        var btnLogin = document.getElementById('boLoginSubmitBtn');
-        if (btnLogin) {
-          btnLogin.onclick = async function () {
-            var u = document.getElementById('boLoginUser').value.trim();
-            var p = document.getElementById('boLoginPass').value;
-            var g = document.getElementById('boLoginGasUrl').value.trim();
-            var errBox = document.getElementById('boLoginErr');
-            errBox.classList.add('hidden');
-            if (!u || !p || !g) {
-              errBox.textContent = 'Username, Password, dan URL GAS WebApp wajib diisi.';
-              errBox.classList.remove('hidden');
-              return;
-            }
-            btnLogin.disabled = true; btnLogin.textContent = 'Memverifikasi...';
-            try {
-              localStorage.setItem('pfa_bo_gas_url', g);
-              if (document.getElementById('setGasUrl')) document.getElementById('setGasUrl').value = g;
-              var r = await boGasReq({ action: 'login', username: u, password: p });
-              if (r && r.status === 'success' && r.user) {
-                var roleUp = String(r.user.role || '').toUpperCase();
-                if (roleUp.indexOf('ADMIN') === -1 && roleUp.indexOf('MANAJER') === -1 && roleUp.indexOf('SPV') === -1) {
-                  throw new Error('Akses Backoffice khusus Admin / Manajer / SPV.');
-                }
-                setSess({ user: r.user, token: r.sessionToken || r.user.role, mode: 'LIVE' });
-                applySessionUi();
-              } else {
-                throw new Error((r && r.message) || 'Username atau password salah.');
-              }
-            } catch (e) {
-              errBox.textContent = e.message || String(e);
-              errBox.classList.remove('hidden');
-            } finally {
-              btnLogin.disabled = false; btnLogin.textContent = 'Masuk ke Backoffice';
-            }
-          };
-        }
-
-        var btnDemo = document.getElementById('boLoginDemoBtn');
-        if (btnDemo) {
-          btnDemo.onclick = function () {
-            setSess({ user: { nama: 'Admin Demo', username: 'demo', role: 'ADMIN' }, token: 'DEMO', mode: 'DEMO' });
-            applySessionUi();
-          };
-        }
-
-        var btnLogout = document.getElementById('boLogoutBtn');
-        if (btnLogout) {
-          btnLogout.onclick = function () {
-            if (!window.confirm('Keluar (Logout) dari Backoffice PFA?')) return;
-            setSess(null);
-            applySessionUi();
-          };
-        }
-
-        document.getElementById('boEditRepClose').onclick = closeEditModal;
-        document.getElementById('boEditRepCancel').onclick = closeEditModal;
-
-        document.getElementById('boEditRepSave').onclick = async function () {
-          if (!editCtx) return;
-          var btn = this;
-          btn.disabled = true; btn.textContent = 'Menyimpan...';
-          try {
-            var s = getSess();
-            var isDemo = !s || s.mode === 'DEMO';
-            if (editCtx.type === 'p2tl') {
-              var upd = {
-                id: editCtx.row.id,
-                id_key: editCtx.row.id_key,
-                id_pelanggan: editCtx.row.id_pelanggan,
-                tahap_p2tl: document.getElementById('erTahap').value,
-                golongan_pelanggaran: document.getElementById('erGol').value.trim(),
-                kwh_kedapatan: Number(document.getElementById('erKwh').value) || 0,
-                rupiah_ts: Number(document.getElementById('erRp').value) || 0,
-                regu: document.getElementById('erRegu').value.trim(),
-                petugas: document.getElementById('erPetugas').value.trim()
-              };
-              if (!isDemo) {
-                var r = await boGasReq({ action: 'admin_edit_rekap_p2tl', data: upd });
-                if (!r || r.status !== 'success') throw new Error((r && r.message) || 'Gagal update P2TL.');
-              }
-              Object.assign(editCtx.row, upd);
-              if (typeof window.renderP2tlPage === 'function') window.renderP2tlPage();
-            } else {
-              var updG = {
-                id: editCtx.row.id,
-                id_key: editCtx.row.id_key,
-                id_pelanggan: editCtx.row.id_pelanggan,
-                nama_pelanggan: document.getElementById('erNama').value.trim(),
-                status_tl: document.getElementById('erStatus').value.trim(),
-                posko: document.getElementById('erPosko').value.trim(),
-                no_meter_baru: document.getElementById('erMtrBaru').value.trim(),
-                petugas: document.getElementById('erPetugas').value.trim()
-              };
-              if (!isDemo) {
-                var rG = await boGasReq({ action: 'admin_edit_rekap_gangguan', data: updG });
-                if (!rG || rG.status !== 'success') throw new Error((rG && rG.message) || 'Gagal update Gangguan.');
-              }
-              Object.assign(editCtx.row, updG);
-              if (typeof window.renderGangguanPage === 'function') window.renderGangguanPage();
-            }
-            closeEditModal();
-            alert('Perubahan data laporan berhasil disimpan!');
-          } catch (e) {
-            alert(e.message || e);
-          } finally {
-            btn.disabled = false; btn.textContent = 'Simpan Perubahan';
-          }
-        };
-
-        // Delegated click handlers for Edit & Hapus buttons in P2TL & Gangguan tables
-        document.body.addEventListener('click', async function (ev) {
-          var ep = ev.target.closest('.bo-edit-p2tl');
-          if (ep) {
-            var row = (window._boFilteredP2tl || [])[Number(ep.getAttribute('data-idx'))];
-            if (row) openEditModal('p2tl', row);
-            return;
-          }
-          var dp = ev.target.closest('.bo-del-p2tl');
-          if (dp) {
-            var rowD = (window._boFilteredP2tl || [])[Number(dp.getAttribute('data-idx'))];
-            if (!rowD || !window.confirm('Hapus laporan P2TL ' + (rowD.id_pelanggan || '') + ' (' + (rowD.nama_pelanggan || '') + ')?')) return;
-            try {
-              var s = getSess();
-              if (s && s.mode !== 'DEMO') {
-                var r = await boGasReq({ action: 'admin_delete_rekap_p2tl', id: rowD.id, id_key: rowD.id_key, idpel: rowD.id_pelanggan });
-                if (!r || r.status !== 'success') throw new Error((r && r.message) || 'Gagal menghapus.');
-              }
-              if (window.state && Array.isArray(window.state.p2tl)) {
-                var i0 = window.state.p2tl.indexOf(rowD);
-                if (i0 !== -1) window.state.p2tl.splice(i0, 1);
-              }
-              if (typeof window.renderP2tlPage === 'function') window.renderP2tlPage();
-              alert('Laporan P2TL dihapus.');
-            } catch (e) { alert(e.message || e); }
-            return;
-          }
-          var eg = ev.target.closest('.bo-edit-ggn');
-          if (eg) {
-            var rowG = (window._boFilteredGgn || [])[Number(eg.getAttribute('data-idx'))];
-            if (rowG) openEditModal('gangguan', rowG);
-            return;
-          }
-          var dg = ev.target.closest('.bo-del-ggn');
-          if (dg) {
-            var rowGd = (window._boFilteredGgn || [])[Number(dg.getAttribute('data-idx'))];
-            if (!rowGd || !window.confirm('Hapus laporan Gangguan ' + (rowGd.id_pelanggan || '') + ' (' + (rowGd.nama_pelanggan || '') + ')?')) return;
-            try {
-              var s2 = getSess();
-              if (s2 && s2.mode !== 'DEMO') {
-                var r2 = await boGasReq({ action: 'admin_delete_rekap_gangguan', id: rowGd.id, id_key: rowGd.id_key, idpel: rowGd.id_pelanggan });
-                if (!r2 || r2.status !== 'success') throw new Error((r2 && r2.message) || 'Gagal menghapus.');
-              }
-              if (window.state && Array.isArray(window.state.gangguan)) {
-                var i1 = window.state.gangguan.indexOf(rowGd);
-                if (i1 !== -1) window.state.gangguan.splice(i1, 1);
-              }
-              if (typeof window.renderGangguanPage === 'function') window.renderGangguanPage();
-              alert('Laporan Gangguan dihapus.');
-            } catch (e) { alert(e.message || e); }
-          }
-        });
-      });
-    })();
-  </script>
-
-  <!-- MODAL DETAIL PELANGGAN LENGKAP (P2TL & GANTI METER / METER RUSAK) -->
-  <div id="boDetailCustomerModal" class="fixed inset-0 bg-slate-900/60 z-[85] hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden text-xs">
-      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
-        <div>
-          <h3 id="boDetCustTitle" class="font-bold text-sm">Detail Pelanggan Diperiksa</h3>
-          <p id="boDetCustSub" class="text-[11px] text-slate-300">Data Live Supabase</p>
-        </div>
-        <button id="boDetCustClose" type="button" class="text-slate-300 hover:text-white text-lg font-bold">&times;</button>
-      </div>
-      <div id="boDetCustBody" class="p-4 max-h-[70vh] overflow-y-auto space-y-2"></div>
-      <div class="px-4 py-3 bg-slate-50 border-t flex justify-end">
-        <button id="boDetCustOk" type="button" class="px-4 py-1.5 rounded-lg bg-[#005792] text-white font-bold">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      var PFA_BUILTIN_GAS_URL = '__PFA_GAS_API_URL__';
-      var SESS_KEY = 'pfa_bo_session_v1';
-
-      function resolveGasUrl() {
-        var fromBuilt = (PFA_BUILTIN_GAS_URL && PFA_BUILTIN_GAS_URL.indexOf('https://script.google.com/macros/s/') === 0) ? PFA_BUILTIN_GAS_URL : '';
-        var fromStorage = localStorage.getItem('pfa_bo_gas_url') || '';
-        var fromInp = (document.getElementById('boLoginGasUrl') && document.getElementById('boLoginGasUrl').value.trim()) || '';
-        var fromSet = (document.getElementById('setGasUrl') && document.getElementById('setGasUrl').value.trim()) || '';
-        return fromSet || fromInp || fromStorage || fromBuilt;
-      }
-
-      async function autoLoadLiveFromGas() {
-        var gasUrl = resolveGasUrl();
-        if (!gasUrl) return;
-        try {
-          var r = await fetch(gasUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'get_supabase_config' })
-          });
-          var cfg = await r.json();
-          if (cfg && cfg.url && cfg.anonKey) {
-            if (document.getElementById('cfgSupaUrl')) document.getElementById('cfgSupaUrl').value = cfg.url;
-            if (document.getElementById('cfgSupaKey')) document.getElementById('cfgSupaKey').value = cfg.anonKey;
-            localStorage.setItem('pfa_bo_supa_url', cfg.url);
-            localStorage.setItem('pfa_bo_supa_key', cfg.anonKey);
-            if (typeof window.connectSupabaseLive === 'function') {
-              await window.connectSupabaseLive(cfg.url, cfg.anonKey);
-            } else if (document.getElementById('btnConnectSupa')) {
-              document.getElementById('btnConnectSupa').click();
-            }
-          }
-        } catch (e) {}
-      }
-
-      function escH(s) {
-        return String(s === null || s === undefined || s === '' ? '-' : s)
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      }
-
-      function showCustomerDetail(type, r) {
-        var modal = document.getElementById('boDetailCustomerModal');
-        var title = document.getElementById('boDetCustTitle');
-        var sub = document.getElementById('boDetCustSub');
-        var body = document.getElementById('boDetCustBody');
-        var rows = [];
-        var driveUrl = r.folder_drive || r.link_drive || r.pdf_url || '';
-
-        if (type === 'p2tl') {
-          title.textContent = 'Detail Pemeriksaan P2TL — ' + (r.nama_pelanggan || '-');
-          sub.textContent = 'IDPEL: ' + (r.id_pelanggan || '-') + ' • ' + (r.tahap_p2tl || 'POTENSI');
-          rows = [
-            ['Tanggal', r.tanggal], ['Tahap P2TL', r.tahap_p2tl || 'POTENSI'],
-            ['ID Pelanggan', r.id_pelanggan], ['Nama Pelanggan', r.nama_pelanggan],
-            ['Alamat', r.alamat], ['Tarif / Daya', r.tarif_daya || ((r.tarif || '') + ' / ' + (r.daya || ''))],
-            ['Golongan', r.golongan_pelanggaran || r.golongan], ['Status Penertiban', r.status_penertiban],
-            ['Indikasi Temuan', r.indikasi_temuan || r.rincian_temuan], ['No. BA / Register', r.no_ba || r.no_register],
-            ['kWh Kedapatan', (Number(r.kwh_kedapatan) || 0).toLocaleString('id-ID') + ' kWh'],
-            ['Rupiah TS', 'Rp ' + Math.round(Number(r.rupiah_ts) || 0).toLocaleString('id-ID')],
-            ['Skema Bayar', r.skema_bayar || r.cara_bayar], ['No. HP / NIK', (r.no_hp || '-') + ' / ' + (r.nik || '-')],
-            ['Regu P2TL', r.regu], ['Petugas', r.petugas]
-          ];
-        } else {
-          title.textContent = 'Detail Meter Rusak / Ganti Meter — ' + (r.nama_pelanggan || '-');
-          sub.textContent = 'IDPEL: ' + (r.id_pelanggan || '-') + ' • ' + (r.posko || '-');
-          rows = [
-            ['Tanggal', r.tanggal], ['No. Form DG', r.no_form_dg],
-            ['ID Pelanggan', r.id_pelanggan], ['Nama Pelanggan', r.nama_pelanggan],
-            ['Alamat', r.alamat], ['Tarif / Daya', r.tarif_daya],
-            ['Posko', r.posko], ['Petugas', r.petugas],
-            ['Status TL', r.status_tl], ['Jenis Kerusakan', r.jenis_kerusakan || r.kerusakan],
-            ['No. Meter Lama', r.no_meter_lama], ['No. Meter Baru', r.no_meter_baru],
-            ['Stand Cabut', r.stand_cabut], ['Stand Pasang', r.stand_pasang],
-            ['Keterangan', r.keterangan || r.catatan]
-          ];
-        }
-
-        body.innerHTML =
-          '<div class="grid grid-cols-2 gap-2">' +
-            rows.map(function (kv) {
-              return '<div class="p-2 rounded-lg bg-slate-50 border border-slate-200">' +
-                '<div class="text-[10px] font-bold text-slate-400 uppercase">' + escH(kv[0]) + '</div>' +
-                '<div class="font-semibold text-slate-800 break-words mt-0.5">' + escH(kv[1]) + '</div>' +
-              '</div>';
-            }).join('') +
-          '</div>' +
-          (driveUrl ? '<div class="pt-2"><a href="' + escH(driveUrl) + '" target="_blank" class="inline-flex items-center justify-center w-full py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold">Buka Folder Foto &amp; Berita Acara (Google Drive) &rarr;</a></div>' : '');
-
-        modal.classList.remove('hidden'); modal.classList.add('flex');
-      }
-
-      window.addEventListener('DOMContentLoaded', function () {
-        // Kosongkan data simulasi/demo bawaan agar 100% Live
-        if (window.state) {
-          window.state.p2tl = [];
-          window.state.gangguan = [];
-          window.state.pengukuran = [];
-          window.state.gudang = [];
-          window.state.surat = [];
-          window.state.akun = [];
-          window.state.audit = [];
-        }
-
-        var builtGas = resolveGasUrl();
-        if (builtGas) {
-          localStorage.setItem('pfa_bo_gas_url', builtGas);
-          if (document.getElementById('boLoginGasUrl')) document.getElementById('boLoginGasUrl').value = builtGas;
-          if (document.getElementById('setGasUrl')) document.getElementById('setGasUrl').value = builtGas;
-        } else {
-          // Hanya tampilkan field URL GAS jika file belum di-build via .bat
-          var gw = document.getElementById('boLoginGasWrap');
-          if (gw) gw.classList.remove('hidden');
-        }
-
-        // Jika sudah ada sesi login, langsung tarik Supabase Live otomatis!
-        try {
-          var s = JSON.parse(localStorage.getItem(SESS_KEY) || 'null');
-          if (s && s.user && s.mode !== 'DEMO') autoLoadLiveFromGas();
-        } catch (e) {}
-
-        // Hook login button -> setelah login sukses otomatis tarik Supabase Live
-        var btnL = document.getElementById('boLoginSubmitBtn');
-        if (btnL) {
-          btnL.addEventListener('click', function () {
-            setTimeout(function () {
-              try {
-                var s2 = JSON.parse(localStorage.getItem(SESS_KEY) || 'null');
-                if (s2 && s2.user) autoLoadLiveFromGas();
-              } catch (e) {}
-            }, 1800);
-          });
-        }
-
-        // Close Detail modal
-        function closeDet() {
-          var m = document.getElementById('boDetailCustomerModal');
-          if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-        }
-        document.getElementById('boDetCustClose').onclick = closeDet;
-        document.getElementById('boDetCustOk').onclick = closeDet;
-
-        // Delegated click for Detail buttons
-        document.body.addEventListener('click', function (ev) {
-          var dp = ev.target.closest('.bo-det-p2tl');
-          if (dp) {
-            var r = (window._boFilteredP2tl || [])[Number(dp.getAttribute('data-idx'))];
-            if (r) showCustomerDetail('p2tl', r);
-            return;
-          }
-          var dg = ev.target.closest('.bo-det-ggn');
-          if (dg) {
-            var g = (window._boFilteredGgn || [])[Number(dg.getAttribute('data-idx'))];
-            if (g) showCustomerDetail('gangguan', g);
-          }
-        });
-      });
-    })();
-  </script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/drawer.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/pages.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
