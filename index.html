@@ -380,14 +380,26 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <button id="gTabPrb" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#005792] text-white">Prabayar</button>
             <button id="gTabPsk" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600">Pascabayar</button>
-            <select id="gudangColsSelect" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
-              <option value="5">Palet 5 Kolom</option>
-              <option value="6">Palet 6 Kolom</option>
-              <option value="8">Palet 8 Kolom</option>
-            </select>
+            <select id="boPaletSelect" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-800"><option value="PALET 1">PALET 1</option></select>
+            <button id="boAddPaletBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-dashed border-sky-500 text-sky-700 bg-sky-50 text-xs font-bold">+ Palet</button>
+            <div class="inline-flex items-center rounded-lg border border-slate-300 bg-white text-xs overflow-hidden">
+              <button id="boColDec" type="button" class="px-2 py-1.5 bg-slate-50 hover:bg-slate-100 font-bold">-</button>
+              <span id="boColLbl" class="px-2 font-bold text-slate-700">5 Kol</span>
+              <button id="boColInc" type="button" class="px-2 py-1.5 bg-slate-50 hover:bg-slate-100 font-bold">+</button>
+            </div>
+            <div class="inline-flex items-center rounded-lg border border-slate-300 bg-white text-xs overflow-hidden">
+              <button id="boLayDec" type="button" class="px-2 py-1.5 bg-slate-50 hover:bg-slate-100 font-bold">-</button>
+              <span id="boLayLbl" class="px-2 font-bold text-slate-700">5 Lps</span>
+              <button id="boLayInc" type="button" class="px-2 py-1.5 bg-slate-50 hover:bg-slate-100 font-bold">+</button>
+            </div>
           </div>
-          <input id="gudangFindInput" type="text" placeholder="Cari &amp; sorot No. Dus / Nomet..." class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white w-52">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input id="gudangFindInput" type="text" placeholder="Cari &amp; sorot No. Dus / Nomet..." class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white w-48">
+            <button id="boBtnInsertNomet" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">+ Insert Nomet</button>
+            <button id="boBtnExportGudangCsv" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Export CSV</button>
+          </div>
         </div>
+        <div id="boFasaFilterRow" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
 
         <div class="bg-white rounded-xl p-3 border border-amber-200 shadow-2xs">
           <div class="flex items-center justify-between mb-2">
@@ -565,12 +577,12 @@
               </div>
               <div>
                 <label class="block font-semibold text-slate-600 mb-1">Versi Kanal Beta (Admin)</label>
-                <input id="setBetaVer" type="text" value="2.2.11" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono">
+                <input id="setBetaVer" type="text" value="2.3.4" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono">
               </div>
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">URL Bundle Beta ZIP</label>
-              <input id="setBetaUrl" type="text" value="https://raw.githubusercontent.com/josetstwn-tech/pfa-ota/main/pfa-ota-v2.2.11.zip" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-[11px]">
+              <input id="setBetaUrl" type="text" value="https://raw.githubusercontent.com/josetstwn-tech/pfa-ota/main/pfa-ota-v2.3.4.zip" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-[11px]">
             </div>
             <div class="flex gap-2 pt-1">
               <button id="btnSaveOtaCfg" type="button" class="flex-1 py-2 rounded-lg bg-[#005792] text-white font-bold">Simpan Versi</button>
@@ -605,6 +617,32 @@
             </div>
           </div>
         </div>
+
+        <!-- SUPER PANEL v2.3.4: MATRIKS HAK AKSES MODUL & BACKUP 1-ARAH -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+          <div class="lg:col-span-2 bg-white rounded-xl p-4 border border-slate-200 shadow-2xs space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900">Matriks Hak Akses Modul per Role (Live GAS)</h3>
+                <p class="text-[11px] text-slate-500">Termasuk modul <strong>Nomor Meter</strong> &amp; <strong>Surat Masuk</strong>. Role ADMIN selalu penuh.</p>
+              </div>
+              <div class="flex gap-1.5">
+                <button id="boLoadPermsBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold hover:bg-slate-50">Muat dari GAS</button>
+                <button id="boSavePermsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Simpan Hak Akses</button>
+              </div>
+            </div>
+            <div id="boPermMatrixWrap" class="overflow-x-auto"></div>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs space-y-2.5">
+            <h3 class="font-bold text-slate-900">Keamanan Database &amp; Backup 1-Arah</h3>
+            <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-[11px] text-sky-900">
+              <strong>Supabase adalah Database Utama.</strong> Sinkronisasi <em>Sheets &rarr; Supabase</em> telah dinonaktifkan permanen agar data utama tidak pernah tertimpa.
+            </div>
+            <button id="boBackupSupaToSheetBtn" type="button" class="w-full py-2 rounded-lg bg-[#005792] hover:bg-[#004575] text-white font-bold">Backup Sekarang (Supabase &rarr; Sheets)</button>
+            <button id="boExportAllGudangBtn" type="button" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Unduh CSV Stok Gudang Meter</button>
+          </div>
+        </div>
       </section>
 
     </main>
@@ -618,7 +656,7 @@
         <button id="btnCloseConfig" type="button" class="text-slate-400 hover:text-white font-bold">&times;</button>
       </div>
       <div class="p-4 space-y-3 text-xs">
-        <p class="text-slate-600">Masukkan <strong>Supabase URL</strong> dan <strong>Anon / Publishable Key</strong> untuk menarik data operasional LIVE ULP Pelabuhan Ratu secara langsung.</p>
+        <p class="text-slate-600">Masukkan <strong>Supabase URL</strong> dan <strong>Anon / Publishable Key</strong> (dari Supabase Project Settings &rarr; API Keys), atau tempel <strong>URL GAS WebApp</strong> di Setting &amp; Portable untuk menarik kunci secara otomatis.</p>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Supabase Project URL</label>
           <input id="cfgSupaUrl" type="text" value="https://wuburkejooiabkkgxbov.supabase.co" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-[11px]">
@@ -1431,7 +1469,8 @@
         document.getElementById('gTabPrb').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-600';
         renderGudangPage();
       });
-      document.getElementById('gudangColsSelect').addEventListener('change', function () { state.gudangCols = Number(this.value) || 5; renderGudangPage(); });
+      if (document.getElementById('gudangColsSelect')) document.getElementById('gudangColsSelect').addEventListener('change', function () { state.gudangCols = Number(this.value) || 5; renderGudangPage(); });
+      window.state = state; window.renderGudangPage = renderGudangPage;
       document.getElementById('gudangFindInput').addEventListener('input', function () {
         var q = this.value.trim().toLowerCase();
         if (!q) { state.gudangHighlightId = null; renderGudangPage(); return; }
@@ -1599,6 +1638,285 @@
 
       updateBadges();
       renderDashboard();
+    })();
+  </script>
+
+  <!-- MODAL INSERT DUS / NOMET SUPER (BACKOFFICE PC v2.3.4) -->
+  <div id="boInsertNometModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden text-xs">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm">Insert Dus / Nomor Meter Baru (PC)</h3>
+          <p class="text-[11px] text-slate-300">Paste massal dari Excel/WA atau unggah foto label dus (AI OCR)</p>
+        </div>
+        <button id="boInsClose" type="button" class="text-slate-300 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Jenis Meter</label>
+            <select id="boInsJenis" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold">
+              <option value="PRABAYAR">PRABAYAR</option>
+              <option value="PASCABAYAR">PASCABAYAR</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Fasa / Tipe</label>
+            <select id="boInsFasa" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold">
+              <option value="1P">1P</option>
+              <option value="3P">3P</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Palet Tujuan</label>
+            <input id="boInsPalet" type="text" value="PALET 1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 uppercase font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">No. Dus *</label>
+            <input id="boInsDus" type="text" placeholder="DUS-PRB-001" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 uppercase font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Lapis (1=Bawah)</label>
+            <input id="boInsLapis" type="number" min="1" value="1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Kolom</label>
+            <input id="boInsKolom" type="number" min="1" value="1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300">
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <label class="font-bold text-slate-700">Daftar Nomor Meter (1 baris / koma / spasi)</label>
+          <label class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer">
+            Upload Foto Label (AI OCR)
+            <input id="boInsOcrFile" type="file" accept="image/*" class="hidden">
+          </label>
+        </div>
+        <textarea id="boInsMetersTa" rows="5" placeholder="Paste daftar nomor meter dari Excel / WA di sini..." class="w-full px-2.5 py-2 rounded-lg border border-slate-300 font-mono"></textarea>
+        <div class="flex items-center justify-between">
+          <span id="boInsUnitCnt" class="font-bold text-sky-700">0 unit terbaca</span>
+          <div class="flex gap-2">
+            <button id="boInsCancel" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">Batal</button>
+            <button id="boInsSaveBtn" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Simpan ke Supabase</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var boExtra = { palet: 'PALET 1', palets: ['PALET 1'], layers: 5, fasa: 'ALL', perms: null };
+      var BO_PERM_MODS = {
+        gangguan: 'Input Meter Rusak', pengukuran: 'Pengukuran Deviasi', p2tl: 'Potensi P2TL',
+        chatbot: 'Asisten AI Lapangan', kct: 'Cek KCT', material: 'Keluar Masuk Material',
+        gudang_meter: 'Nomor Meter', surat_masuk: 'Surat Masuk'
+      };
+      var BO_PERM_ROLES = [
+        { k: 'PETUGAS_YANTEK', l: 'Yantek' }, { k: 'PETUGAS_P2TL', l: 'P2TL' },
+        { k: 'PETUGAS_YANBUNG', l: 'Yanbung' }, { k: 'OPERATOR_MATERIAL', l: 'Op. Mat' },
+        { k: 'SECURITY', l: 'Security' }, { k: 'ADMIN_GUDANG', l: 'Adm. Gdg' }, { k: 'TAMU', l: 'Tamu' }
+      ];
+
+      async function boCallGas(payload) {
+        var url = (document.getElementById('setGasUrl') && document.getElementById('setGasUrl').value.trim()) || localStorage.getItem('pfa_bo_gas_url') || '';
+        if (!url) throw new Error('Isi URL GAS WebApp Endpoint di menu Setting terlebih dahulu.');
+        localStorage.setItem('pfa_bo_gas_url', url);
+        var resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+        return await resp.json();
+      }
+
+      function syncInsFasaOpts() {
+        var j = document.getElementById('boInsJenis').value;
+        var sel = document.getElementById('boInsFasa');
+        var opts = j === 'PASCABAYAR' ? ['1P', '3P SL', '3P STL'] : ['1P', '3P'];
+        sel.innerHTML = opts.map(function (o) { return '<option value="' + o + '">' + o + '</option>'; }).join('');
+      }
+
+      function renderBoPermMatrix(map) {
+        var wrap = document.getElementById('boPermMatrixWrap');
+        if (!wrap) return;
+        var m = map || boExtra.perms || {
+          gangguan: ['PETUGAS_YANTEK', 'PETUGAS_P2TL'], pengukuran: ['PETUGAS_YANTEK', 'PETUGAS_P2TL'],
+          p2tl: ['PETUGAS_P2TL'], chatbot: ['PETUGAS_YANTEK', 'PETUGAS_P2TL', 'SECURITY'],
+          kct: ['PETUGAS_YANTEK', 'PETUGAS_P2TL', 'SECURITY'], material: ['OPERATOR_MATERIAL', 'SECURITY', 'ADMIN_GUDANG'],
+          gudang_meter: ['OPERATOR_MATERIAL', 'ADMIN_GUDANG', 'SECURITY'], surat_masuk: ['SECURITY', 'ADMIN_GUDANG']
+        };
+        boExtra.perms = m;
+        var th = BO_PERM_ROLES.map(function (r) { return '<th class="px-2 py-1.5 text-center border bg-slate-50">' + r.l + '</th>'; }).join('');
+        var trs = Object.keys(BO_PERM_MODS).map(function (mk) {
+          var arr = Array.isArray(m[mk]) ? m[mk] : [];
+          var tds = BO_PERM_ROLES.map(function (r) {
+            return '<td class="px-2 py-1.5 text-center border"><input type="checkbox" class="bo-perm-chk accent-[#005792]" data-mod="' + mk + '" data-role="' + r.k + '" ' + (arr.indexOf(r.k) !== -1 ? 'checked' : '') + '></td>';
+          }).join('');
+          return '<tr><td class="px-2.5 py-1.5 font-semibold border bg-white">' + BO_PERM_MODS[mk] + '</td>' + tds + '<td class="px-2 py-1.5 text-center border"><input type="checkbox" checked disabled></td></tr>';
+        }).join('');
+        wrap.innerHTML = '<table class="w-full border-collapse text-[11px]"><thead><tr><th class="px-2.5 py-1.5 text-left border bg-slate-50">Modul</th>' + th + '<th class="px-2 py-1.5 text-center border bg-slate-50">ADMIN</th></tr></thead><tbody>' + trs + '</tbody></table>';
+      }
+
+      function exportGudangCsv_() {
+        var rows = (window.state && Array.isArray(window.state.gudang)) ? window.state.gudang : [];
+        var csv = ['NO_DUS,PALET,JENIS,FASA,LAPIS,KOLOM,JUMLAH_UNIT,DAFTAR_NOMET'];
+        rows.forEach(function (d) {
+          var ms = Array.isArray(d.meters) ? d.meters.join(' | ') : '';
+          csv.push([d.noDus || d.no_dus || '', d.palet || d.palet_nama || 'PALET 1', d.jenis || '', d.fasa || '', d.lapis || d.posisi_lapis || 1, d.kolom || d.posisi_kolom || 1, (d.meters || []).length, '"' + ms.replace(/"/g, '""') + '"'].join(','));
+        });
+        var blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'stok_gudang_nomet_' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.click();
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        var savedGas = localStorage.getItem('pfa_bo_gas_url');
+        if (savedGas && document.getElementById('setGasUrl')) document.getElementById('setGasUrl').value = savedGas;
+        renderBoPermMatrix();
+
+        var insModal = document.getElementById('boInsertNometModal');
+        function openIns() {
+          syncInsFasaOpts();
+          document.getElementById('boInsPalet').value = boExtra.palet;
+          insModal.classList.remove('hidden'); insModal.classList.add('flex');
+        }
+        function closeIns() { insModal.classList.add('hidden'); insModal.classList.remove('flex'); }
+
+        var bIns = document.getElementById('boBtnInsertNomet'); if (bIns) bIns.onclick = openIns;
+        var bCls = document.getElementById('boInsClose'); if (bCls) bCls.onclick = closeIns;
+        var bCan = document.getElementById('boInsCancel'); if (bCan) bCan.onclick = closeIns;
+        var sJen = document.getElementById('boInsJenis'); if (sJen) sJen.onchange = syncInsFasaOpts;
+
+        var ta = document.getElementById('boInsMetersTa');
+        if (ta) {
+          ta.oninput = function () {
+            var list = String(ta.value || '').split(/[\s,;]+/).map(function (s) { return s.replace(/[^0-9A-Za-z]/g, '').toUpperCase(); }).filter(function (s) { return s.length >= 6; });
+            document.getElementById('boInsUnitCnt').textContent = list.length + ' unit terbaca';
+          };
+        }
+
+        var ocrIn = document.getElementById('boInsOcrFile');
+        if (ocrIn) {
+          ocrIn.onchange = function (ev) {
+            var f = ev.target && ev.target.files && ev.target.files[0];
+            if (!f) return;
+            var rd = new FileReader();
+            rd.onload = async function () {
+              try {
+                var r = await boCallGas({ action: 'gudang_ocr_label_dus', imageBase64: String(rd.result || '') });
+                if (r && r.status === 'success' && Array.isArray(r.meters)) {
+                  if (r.noDus) document.getElementById('boInsDus').value = r.noDus;
+                  ta.value = r.meters.join('\n');
+                  ta.oninput();
+                  alert('AI OCR berhasil membaca ' + r.meters.length + ' nomor meter!');
+                } else {
+                  alert((r && r.message) || 'AI OCR gagal membaca label dus.');
+                }
+              } catch (e) { alert('Gagal OCR: ' + (e.message || e)); }
+            };
+            rd.readAsDataURL(f);
+            ev.target.value = '';
+          };
+        }
+
+        var bSaveIns = document.getElementById('boInsSaveBtn');
+        if (bSaveIns) {
+          bSaveIns.onclick = async function () {
+            var nd = document.getElementById('boInsDus').value.trim().toUpperCase();
+            var list = String(ta.value || '').split(/[\s,;]+/).map(function (s) { return s.replace(/[^0-9A-Za-z]/g, '').toUpperCase(); }).filter(function (s) { return s.length >= 6; });
+            if (!nd || !list.length) { alert('Isi No. Dus & minimal 1 nomor meter (>=6 karakter).'); return; }
+            bSaveIns.disabled = true; bSaveIns.textContent = 'Menyimpan...';
+            try {
+              var r = await boCallGas({
+                action: 'gudang_simpan_dus_mentah',
+                data: {
+                  no_dus: nd, palet_nama: document.getElementById('boInsPalet').value.trim().toUpperCase() || 'PALET 1',
+                  jenis: document.getElementById('boInsJenis').value,
+                  fasa: document.getElementById('boInsFasa').value,
+                  merk: '',
+                  posisi_lapis: Number(document.getElementById('boInsLapis').value) || 1,
+                  posisi_kolom: Number(document.getElementById('boInsKolom').value) || 1,
+                  meters: list
+                }
+              });
+              alert((r && r.message) || 'Selesai.');
+              if (r && r.status === 'success') { ta.value = ''; closeIns(); }
+            } catch (e) { alert(e.message || e); }
+            finally { bSaveIns.disabled = false; bSaveIns.textContent = 'Simpan ke Supabase'; }
+          };
+        }
+
+        // Export CSV buttons
+        var bExp1 = document.getElementById('boBtnExportGudangCsv'); if (bExp1) bExp1.onclick = exportGudangCsv_;
+        var bExp2 = document.getElementById('boExportAllGudangBtn'); if (bExp2) bExp2.onclick = exportGudangCsv_;
+
+        // Col & Layer steppers
+        var cDec = document.getElementById('boColDec'), cInc = document.getElementById('boColInc'), cLbl = document.getElementById('boColLbl');
+        var lDec = document.getElementById('boLayDec'), lInc = document.getElementById('boLayInc'), lLbl = document.getElementById('boLayLbl');
+        if (cDec && cInc) {
+          cDec.onclick = function () { if (window.state) { window.state.gudangCols = Math.max(1, (window.state.gudangCols || 5) - 1); cLbl.textContent = window.state.gudangCols + ' Kol'; if (typeof window.renderGudangPage === 'function') window.renderGudangPage(); } };
+          cInc.onclick = function () { if (window.state) { window.state.gudangCols = Math.min(12, (window.state.gudangCols || 5) + 1); cLbl.textContent = window.state.gudangCols + ' Kol'; if (typeof window.renderGudangPage === 'function') window.renderGudangPage(); } };
+        }
+        if (lDec && lInc) {
+          lDec.onclick = function () { boExtra.layers = Math.max(1, boExtra.layers - 1); lLbl.textContent = boExtra.layers + ' Lps'; };
+          lInc.onclick = function () { boExtra.layers = Math.min(20, boExtra.layers + 1); lLbl.textContent = boExtra.layers + ' Lps'; };
+        }
+
+        // Multi-palet add
+        var addP = document.getElementById('boAddPaletBtn'), selP = document.getElementById('boPaletSelect');
+        if (addP && selP) {
+          addP.onclick = function () {
+            var nm = window.prompt('Nama Palet Baru:', 'PALET ' + (boExtra.palets.length + 1));
+            if (!nm || !nm.trim()) return;
+            nm = nm.trim().toUpperCase();
+            if (boExtra.palets.indexOf(nm) === -1) {
+              boExtra.palets.push(nm);
+              var opt = document.createElement('option'); opt.value = nm; opt.textContent = nm; selP.appendChild(opt);
+            }
+            selP.value = nm; boExtra.palet = nm;
+          };
+          selP.onchange = function () { boExtra.palet = selP.value; };
+        }
+
+        // Role Matrix GAS Load & Save
+        var bLoadP = document.getElementById('boLoadPermsBtn');
+        if (bLoadP) {
+          bLoadP.onclick = async function () {
+            try {
+              var r = await boCallGas({ action: 'admin_get_module_permissions', adminRole: 'ADMIN' });
+              if (r && r.permissions) { renderBoPermMatrix(r.permissions); alert('Hak akses modul dimuat dari GAS.'); }
+              else alert((r && r.message) || 'Gagal memuat hak akses.');
+            } catch (e) { alert(e.message || e); }
+          };
+        }
+        var bSaveP = document.getElementById('boSavePermsBtn');
+        if (bSaveP) {
+          bSaveP.onclick = async function () {
+            var nextMap = {};
+            Object.keys(BO_PERM_MODS).forEach(function (k) { nextMap[k] = []; });
+            document.querySelectorAll('.bo-perm-chk:checked').forEach(function (chk) {
+              var mk = chk.getAttribute('data-mod'), rk = chk.getAttribute('data-role');
+              if (nextMap[mk]) nextMap[mk].push(rk);
+            });
+            try {
+              var r = await boCallGas({ action: 'admin_save_module_permissions', adminRole: 'ADMIN', permissions: nextMap });
+              alert((r && r.message) || 'Hak akses tersimpan.');
+            } catch (e) { alert(e.message || e); }
+          };
+        }
+
+        // 1-Way Backup Supabase -> Sheets
+        var bBak = document.getElementById('boBackupSupaToSheetBtn');
+        if (bBak) {
+          bBak.onclick = async function () {
+            if (!window.confirm('Jalankan Backup 1-arah dari Supabase ke Google Sheets sekarang?')) return;
+            bBak.disabled = true; bBak.textContent = 'Membackup...';
+            try {
+              var r = await boCallGas({ action: 'admin_sync_supabase_to_sheets', adminRole: 'ADMIN' });
+              alert((r && r.message) || 'Backup selesai.');
+            } catch (e) { alert(e.message || e); }
+            finally { bBak.disabled = false; bBak.textContent = 'Backup Sekarang (Supabase -> Sheets)'; }
+          };
+        }
+      });
     })();
   </script>
 </body>
