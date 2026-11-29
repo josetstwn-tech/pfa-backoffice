@@ -1,1 +1,200 @@
+/* ============================================================================
+   PFA Backoffice Pro v3.0 — Corporate Command Center Stylesheet
+   PT PLN (Persero) ULP Pelabuhan Ratu • Pengembang: JODI SETIAWAN
+   ============================================================================ */
 
+:root {
+  --pln-navy: #002b49;
+  --pln-blue: #005792;
+  --pln-cyan: #00a2b9;
+  --pln-yellow: #facc15;
+  --bg-page: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-subtle: #f8fafc;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+}
+
+html.dark {
+  --bg-page: #0b1120;
+  --bg-card: #111827;
+  --bg-subtle: #1e293b;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: #1f2937;
+}
+
+* { box-sizing: border-box; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Card & Surface */
+.bo-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+html.dark .bo-card {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.bo-input {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.bo-input:focus {
+  outline: none;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+}
+
+/* Sidebar */
+.bo-sidebar {
+  width: 248px;
+  transition: width 0.2s ease;
+  background: linear-gradient(180deg, #00233d 0%, #003459 55%, #004373 100%);
+}
+.bo-sidebar.collapsed {
+  width: 72px;
+}
+.bo-sidebar.collapsed .sb-label,
+.bo-sidebar.collapsed .sb-section-title,
+.bo-sidebar.collapsed .sb-brand-text,
+.bo-sidebar.collapsed .sb-footer-text {
+  display: none;
+}
+.bo-sidebar.collapsed .sb-item {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.sb-item {
+  color: rgba(226, 232, 240, 0.84);
+  transition: background-color 0.14s, color 0.14s;
+}
+.sb-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+.sb-item.active {
+  background: rgba(0, 162, 185, 0.28);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 #facc15;
+}
+
+/* Topbar */
+.bo-topbar {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* Presentation / Executive TV Mode */
+body.exec-mode .bo-sidebar,
+body.exec-mode #boTopbarSearchBtn,
+body.exec-mode .exec-hide {
+  display: none !important;
+}
+body.exec-mode #execExitBanner {
+  display: flex !important;
+}
+
+/* Sticky Sortable Tables */
+.bo-table-wrap {
+  overflow-x: auto;
+  max-height: 62vh;
+}
+.bo-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+  user-select: none;
+}
+.bo-table thead th.sortable {
+  cursor: pointer;
+}
+.bo-table thead th.sortable:hover {
+  color: #0284c7;
+}
+.bo-table tbody tr {
+  border-bottom: 1px solid var(--border-color);
+  transition: background-color 0.1s;
+}
+.bo-table tbody tr:hover {
+  background: rgba(2, 132, 199, 0.05);
+}
+html.dark .bo-table tbody tr:hover {
+  background: rgba(56, 189, 248, 0.08);
+}
+
+/* Slide-Over Detail Drawer */
+#boDrawerBackdrop {
+  transition: opacity 0.2s ease;
+}
+#boDrawerPanel {
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-left: 1px solid var(--border-color);
+}
+#boDrawerPanel.drawer-closed {
+  transform: translateX(100%);
+}
+#boDrawerPanel.drawer-open {
+  transform: translateX(0);
+}
+
+/* Leaflet Map Container */
+#boGisMap {
+  width: 100%;
+  height: 520px;
+  border-radius: 12px;
+  z-index: 1;
+}
+html.dark .leaflet-tile-pane {
+  filter: brightness(0.86) contrast(1.06);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.65); }
+
+/* Print Executive Report (PDF Print-Ready) */
+#boPrintReport {
+  display: none;
+}
+@media print {
+  body * { visibility: hidden !important; }
+  #boPrintReport, #boPrintReport * { visibility: visible !important; }
+  #boPrintReport {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 12mm;
+    font-size: 11px;
+  }
+  .no-print { display: none !important; }
+  @page { size: A4 landscape; margin: 10mm; }
+}
