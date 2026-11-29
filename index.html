@@ -147,7 +147,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 id="topPageTitle" class="font-bold text-sm text-slate-900 truncate">Dashboard Eksekutif</h1>
-            <span id="connStatusPill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">● Mode Demo</span>
+            <span id="connStatusPill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">● Live Ready</span>
           </div>
           <p class="text-[10.5px] text-slate-500 hidden sm:block truncate">PLN UID Jawa Barat • UP3 Sukabumi • ULP Pelabuhan Ratu</p>
         </div>
@@ -432,7 +432,7 @@
       <section id="page-surat" class="hidden space-y-3">
         <div class="flex items-center justify-between gap-2">
           <p class="text-xs text-slate-500">Surat masuk dari Security otomatis memicu Lonceng Admin untuk verifikasi &amp; disposisi.</p>
-          <button id="btnSimSuratBaru" type="button" class="px-3 py-1.5 rounded-lg bg-[#005792] text-white text-xs font-semibold shrink-0">+ Simulasi Surat Security</button>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">Mode Live Supabase</span>
         </div>
         <div id="suratListWrap" class="space-y-2"></div>
       </section>
@@ -581,12 +581,12 @@
               </div>
               <div>
                 <label class="block font-semibold text-slate-600 mb-1">Versi Kanal Beta (Admin)</label>
-                <input id="setBetaVer" type="text" value="2.3.5" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono">
+                <input id="setBetaVer" type="text" value="2.3.6" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono">
               </div>
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">URL Bundle Beta ZIP</label>
-              <input id="setBetaUrl" type="text" value="https://raw.githubusercontent.com/josetstwn-tech/pfa-ota/main/pfa-ota-v2.3.5.zip" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-[11px]">
+              <input id="setBetaUrl" type="text" value="https://raw.githubusercontent.com/josetstwn-tech/pfa-ota/main/pfa-ota-v2.3.6.zip" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-[11px]">
             </div>
             <div class="flex gap-2 pt-1">
               <button id="btnSaveOtaCfg" type="button" class="flex-1 py-2 rounded-lg bg-[#005792] text-white font-bold">Simpan Versi</button>
@@ -622,7 +622,7 @@
           </div>
         </div>
 
-        <!-- SUPER PANEL v2.3.5: MATRIKS HAK AKSES MODUL & BACKUP 1-ARAH -->
+        <!-- SUPER PANEL v2.3.6: MATRIKS HAK AKSES MODUL & BACKUP 1-ARAH -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
           <div class="lg:col-span-2 bg-white rounded-xl p-4 border border-slate-200 shadow-2xs space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1012,6 +1012,7 @@
             '<td class="px-3 py-1.5 text-right font-semibold tabular">' + Math.round(Number(r.kwh_kedapatan) || 0).toLocaleString('id-ID') + '</td>' +
             '<td class="px-3 py-1.5 text-right font-bold text-rose-700 tabular">' + fmtRp(r.rupiah_ts) + '</td>' +
             '<td class="px-3 py-1.5 text-center whitespace-nowrap">' +
+              '<button type="button" class="bo-det-p2tl px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold mr-1" data-idx="' + idx + '">Detail</button>' +
               '<button type="button" class="bo-edit-p2tl px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold mr-1" data-idx="' + idx + '">Edit</button>' +
               '<button type="button" class="bo-del-p2tl px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold" data-idx="' + idx + '">Hapus</button>' +
             '</td>' +
@@ -1082,6 +1083,7 @@
             '<td class="px-3 py-1.5 font-mono text-[11px]">' + (g.no_meter_baru || '-') + '</td>' +
             '<td class="px-3 py-1.5 text-slate-700">' + (g.petugas || '-') + '</td>' +
             '<td class="px-3 py-1.5 text-center whitespace-nowrap">' +
+              '<button type="button" class="bo-det-ggn px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold mr-1" data-idx="' + idx + '">Detail</button>' +
               '<button type="button" class="bo-edit-ggn px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold mr-1" data-idx="' + idx + '">Edit</button>' +
               '<button type="button" class="bo-del-ggn px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold" data-idx="' + idx + '">Hapus</button>' +
             '</td>' +
@@ -1495,7 +1497,7 @@
       });
 
       // Surat Masuk Sim
-      document.getElementById('btnSimSuratBaru').addEventListener('click', function () {
+      if (document.getElementById('btnSimSuratBaru')) document.getElementById('btnSimSuratBaru').addEventListener('click', function () {
         var n = state.suratMasuk.length + 7;
         state.suratMasuk.unshift({ noAgenda: 'SM/PLRT/202611/0' + n, waktu: 'Baru saja', pengirim: 'Pelanggan / Instansi Lokal', perihal: 'Surat Pengaduan & Permohonan Cek APP', tujuan: 'Admin & SPV TE', prioritas: 'PENTING', security: 'Security Piket', status: 'MENUNGGU' });
         updateBadges(); renderSuratPage(); renderDashboard();
@@ -1655,7 +1657,7 @@
     })();
   </script>
 
-  <!-- MODAL INSERT DUS / NOMET SUPER (BACKOFFICE PC v2.3.5) -->
+  <!-- MODAL INSERT DUS / NOMET SUPER (BACKOFFICE PC v2.3.6) -->
   <div id="boInsertNometModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden text-xs">
       <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
@@ -1934,7 +1936,7 @@
     })();
   </script>
 
-  <!-- FULL-SCREEN LOGIN GATE BACKOFFICE v2.3.5 -->
+  <!-- FULL-SCREEN LOGIN GATE BACKOFFICE v2.3.6 -->
   <div id="boLoginGate" class="fixed inset-0 z-[90] flex items-center justify-center p-4" style="background:linear-gradient(135deg,#002b54 0%,#005792 60%,#0077b6 100%);">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden text-xs">
       <div class="bg-slate-900 text-white px-5 py-4 text-center">
@@ -1951,13 +1953,12 @@
           <label class="block font-bold text-slate-700 mb-1">Password</label>
           <input id="boLoginPass" type="password" placeholder="••••••••" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">
         </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">URL GAS WebApp Endpoint</label>
+        <div id="boLoginGasWrap" class="hidden">
+          <label class="block font-bold text-slate-700 mb-1">URL GAS WebApp (Unit)</label>
           <input id="boLoginGasUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-[11px] font-mono">
         </div>
         <div id="boLoginErr" class="hidden p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-[11px]"></div>
-        <button id="boLoginSubmitBtn" type="button" class="w-full py-2.5 rounded-lg bg-[#005792] hover:bg-[#003f6b] text-white font-bold text-xs shadow">Masuk ke Backoffice</button>
-        <button id="boLoginDemoBtn" type="button" class="w-full py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold text-[11px]">Masuk Mode Demo (Tanpa Server)</button>
+        <button id="boLoginSubmitBtn" type="button" class="w-full py-2.5 rounded-lg bg-[#005792] hover:bg-[#003f6b] text-white font-bold text-xs shadow">Masuk Backoffice (Live)</button>
         <div class="text-center text-[10px] text-slate-400 pt-1">Pengembang: JODI SETIAWAN — PLN ULP Pelabuhan Ratu</div>
       </div>
     </div>
@@ -2219,6 +2220,184 @@
               if (typeof window.renderGangguanPage === 'function') window.renderGangguanPage();
               alert('Laporan Gangguan dihapus.');
             } catch (e) { alert(e.message || e); }
+          }
+        });
+      });
+    })();
+  </script>
+
+  <!-- MODAL DETAIL PELANGGAN LENGKAP (P2TL & GANTI METER / METER RUSAK) -->
+  <div id="boDetailCustomerModal" class="fixed inset-0 bg-slate-900/60 z-[85] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden text-xs">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <h3 id="boDetCustTitle" class="font-bold text-sm">Detail Pelanggan Diperiksa</h3>
+          <p id="boDetCustSub" class="text-[11px] text-slate-300">Data Live Supabase</p>
+        </div>
+        <button id="boDetCustClose" type="button" class="text-slate-300 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <div id="boDetCustBody" class="p-4 max-h-[70vh] overflow-y-auto space-y-2"></div>
+      <div class="px-4 py-3 bg-slate-50 border-t flex justify-end">
+        <button id="boDetCustOk" type="button" class="px-4 py-1.5 rounded-lg bg-[#005792] text-white font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var PFA_BUILTIN_GAS_URL = '__PFA_GAS_API_URL__';
+      var SESS_KEY = 'pfa_bo_session_v1';
+
+      function resolveGasUrl() {
+        var fromBuilt = (PFA_BUILTIN_GAS_URL && PFA_BUILTIN_GAS_URL.indexOf('https://script.google.com/macros/s/') === 0) ? PFA_BUILTIN_GAS_URL : '';
+        var fromStorage = localStorage.getItem('pfa_bo_gas_url') || '';
+        var fromInp = (document.getElementById('boLoginGasUrl') && document.getElementById('boLoginGasUrl').value.trim()) || '';
+        var fromSet = (document.getElementById('setGasUrl') && document.getElementById('setGasUrl').value.trim()) || '';
+        return fromSet || fromInp || fromStorage || fromBuilt;
+      }
+
+      async function autoLoadLiveFromGas() {
+        var gasUrl = resolveGasUrl();
+        if (!gasUrl) return;
+        try {
+          var r = await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'get_supabase_config' })
+          });
+          var cfg = await r.json();
+          if (cfg && cfg.url && cfg.anonKey) {
+            if (document.getElementById('cfgSupaUrl')) document.getElementById('cfgSupaUrl').value = cfg.url;
+            if (document.getElementById('cfgSupaKey')) document.getElementById('cfgSupaKey').value = cfg.anonKey;
+            localStorage.setItem('pfa_bo_supa_url', cfg.url);
+            localStorage.setItem('pfa_bo_supa_key', cfg.anonKey);
+            if (typeof window.connectSupabaseLive === 'function') {
+              await window.connectSupabaseLive(cfg.url, cfg.anonKey);
+            } else if (document.getElementById('btnConnectSupa')) {
+              document.getElementById('btnConnectSupa').click();
+            }
+          }
+        } catch (e) {}
+      }
+
+      function escH(s) {
+        return String(s === null || s === undefined || s === '' ? '-' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function showCustomerDetail(type, r) {
+        var modal = document.getElementById('boDetailCustomerModal');
+        var title = document.getElementById('boDetCustTitle');
+        var sub = document.getElementById('boDetCustSub');
+        var body = document.getElementById('boDetCustBody');
+        var rows = [];
+        var driveUrl = r.folder_drive || r.link_drive || r.pdf_url || '';
+
+        if (type === 'p2tl') {
+          title.textContent = 'Detail Pemeriksaan P2TL — ' + (r.nama_pelanggan || '-');
+          sub.textContent = 'IDPEL: ' + (r.id_pelanggan || '-') + ' • ' + (r.tahap_p2tl || 'POTENSI');
+          rows = [
+            ['Tanggal', r.tanggal], ['Tahap P2TL', r.tahap_p2tl || 'POTENSI'],
+            ['ID Pelanggan', r.id_pelanggan], ['Nama Pelanggan', r.nama_pelanggan],
+            ['Alamat', r.alamat], ['Tarif / Daya', r.tarif_daya || ((r.tarif || '') + ' / ' + (r.daya || ''))],
+            ['Golongan', r.golongan_pelanggaran || r.golongan], ['Status Penertiban', r.status_penertiban],
+            ['Indikasi Temuan', r.indikasi_temuan || r.rincian_temuan], ['No. BA / Register', r.no_ba || r.no_register],
+            ['kWh Kedapatan', (Number(r.kwh_kedapatan) || 0).toLocaleString('id-ID') + ' kWh'],
+            ['Rupiah TS', 'Rp ' + Math.round(Number(r.rupiah_ts) || 0).toLocaleString('id-ID')],
+            ['Skema Bayar', r.skema_bayar || r.cara_bayar], ['No. HP / NIK', (r.no_hp || '-') + ' / ' + (r.nik || '-')],
+            ['Regu P2TL', r.regu], ['Petugas', r.petugas]
+          ];
+        } else {
+          title.textContent = 'Detail Meter Rusak / Ganti Meter — ' + (r.nama_pelanggan || '-');
+          sub.textContent = 'IDPEL: ' + (r.id_pelanggan || '-') + ' • ' + (r.posko || '-');
+          rows = [
+            ['Tanggal', r.tanggal], ['No. Form DG', r.no_form_dg],
+            ['ID Pelanggan', r.id_pelanggan], ['Nama Pelanggan', r.nama_pelanggan],
+            ['Alamat', r.alamat], ['Tarif / Daya', r.tarif_daya],
+            ['Posko', r.posko], ['Petugas', r.petugas],
+            ['Status TL', r.status_tl], ['Jenis Kerusakan', r.jenis_kerusakan || r.kerusakan],
+            ['No. Meter Lama', r.no_meter_lama], ['No. Meter Baru', r.no_meter_baru],
+            ['Stand Cabut', r.stand_cabut], ['Stand Pasang', r.stand_pasang],
+            ['Keterangan', r.keterangan || r.catatan]
+          ];
+        }
+
+        body.innerHTML =
+          '<div class="grid grid-cols-2 gap-2">' +
+            rows.map(function (kv) {
+              return '<div class="p-2 rounded-lg bg-slate-50 border border-slate-200">' +
+                '<div class="text-[10px] font-bold text-slate-400 uppercase">' + escH(kv[0]) + '</div>' +
+                '<div class="font-semibold text-slate-800 break-words mt-0.5">' + escH(kv[1]) + '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+          (driveUrl ? '<div class="pt-2"><a href="' + escH(driveUrl) + '" target="_blank" class="inline-flex items-center justify-center w-full py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold">Buka Folder Foto &amp; Berita Acara (Google Drive) &rarr;</a></div>' : '');
+
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        // Kosongkan data simulasi/demo bawaan agar 100% Live
+        if (window.state) {
+          window.state.p2tl = [];
+          window.state.gangguan = [];
+          window.state.pengukuran = [];
+          window.state.gudang = [];
+          window.state.surat = [];
+          window.state.akun = [];
+          window.state.audit = [];
+        }
+
+        var builtGas = resolveGasUrl();
+        if (builtGas) {
+          localStorage.setItem('pfa_bo_gas_url', builtGas);
+          if (document.getElementById('boLoginGasUrl')) document.getElementById('boLoginGasUrl').value = builtGas;
+          if (document.getElementById('setGasUrl')) document.getElementById('setGasUrl').value = builtGas;
+        } else {
+          // Hanya tampilkan field URL GAS jika file belum di-build via .bat
+          var gw = document.getElementById('boLoginGasWrap');
+          if (gw) gw.classList.remove('hidden');
+        }
+
+        // Jika sudah ada sesi login, langsung tarik Supabase Live otomatis!
+        try {
+          var s = JSON.parse(localStorage.getItem(SESS_KEY) || 'null');
+          if (s && s.user && s.mode !== 'DEMO') autoLoadLiveFromGas();
+        } catch (e) {}
+
+        // Hook login button -> setelah login sukses otomatis tarik Supabase Live
+        var btnL = document.getElementById('boLoginSubmitBtn');
+        if (btnL) {
+          btnL.addEventListener('click', function () {
+            setTimeout(function () {
+              try {
+                var s2 = JSON.parse(localStorage.getItem(SESS_KEY) || 'null');
+                if (s2 && s2.user) autoLoadLiveFromGas();
+              } catch (e) {}
+            }, 1800);
+          });
+        }
+
+        // Close Detail modal
+        function closeDet() {
+          var m = document.getElementById('boDetailCustomerModal');
+          if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+        document.getElementById('boDetCustClose').onclick = closeDet;
+        document.getElementById('boDetCustOk').onclick = closeDet;
+
+        // Delegated click for Detail buttons
+        document.body.addEventListener('click', function (ev) {
+          var dp = ev.target.closest('.bo-det-p2tl');
+          if (dp) {
+            var r = (window._boFilteredP2tl || [])[Number(dp.getAttribute('data-idx'))];
+            if (r) showCustomerDetail('p2tl', r);
+            return;
+          }
+          var dg = ev.target.closest('.bo-det-ggn');
+          if (dg) {
+            var g = (window._boFilteredGgn || [])[Number(dg.getAttribute('data-idx'))];
+            if (g) showCustomerDetail('gangguan', g);
           }
         });
       });
