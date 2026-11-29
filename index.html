@@ -166,6 +166,10 @@
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 9A7 7 0 0118.4 7M18.4 15A7 7 0 015.6 17"/></svg>
           <span class="hidden sm:inline">Refresh</span>
         </button>
+        <span id="boUserPill" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">Admin</span>
+        <button id="boLogoutBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-2xs transition" title="Keluar / Logout">
+          <span>Logout</span>
+        </button>
       </div>
     </header>
 
@@ -335,7 +339,7 @@
                   <th class="px-3 py-2">IDPEL / Nama</th>
                   <th class="px-3 py-2">Status TL</th>
                   <th class="px-3 py-2">Meter Baru</th>
-                  <th class="px-3 py-2">Petugas</th>
+                  <th class="px-3 py-2">Petugas</th><th class="px-3 py-2 text-center">Aksi</th>
                 </tr>
               </thead>
               <tbody id="ggnTableBody" class="divide-y divide-slate-100"></tbody>
@@ -577,12 +581,12 @@
               </div>
               <div>
                 <label class="block font-semibold text-slate-600 mb-1">Versi Kanal Beta (Admin)</label>
-                <input id="setBetaVer" type="text" value="2.3.4" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono">
+                <input id="setBetaVer" type="text" value="2.3.5" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono">
               </div>
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">URL Bundle Beta ZIP</label>
-              <input id="setBetaUrl" type="text" value="https://raw.githubusercontent.com/josetstwn-tech/pfa-ota/main/pfa-ota-v2.3.4.zip" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-[11px]">
+              <input id="setBetaUrl" type="text" value="https://raw.githubusercontent.com/josetstwn-tech/pfa-ota/main/pfa-ota-v2.3.5.zip" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-[11px]">
             </div>
             <div class="flex gap-2 pt-1">
               <button id="btnSaveOtaCfg" type="button" class="flex-1 py-2 rounded-lg bg-[#005792] text-white font-bold">Simpan Versi</button>
@@ -618,7 +622,7 @@
           </div>
         </div>
 
-        <!-- SUPER PANEL v2.3.4: MATRIKS HAK AKSES MODUL & BACKUP 1-ARAH -->
+        <!-- SUPER PANEL v2.3.5: MATRIKS HAK AKSES MODUL & BACKUP 1-ARAH -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
           <div class="lg:col-span-2 bg-white rounded-xl p-4 border border-slate-200 shadow-2xs space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -997,7 +1001,8 @@
           if (!kw) return true;
           return [r.id_pelanggan, r.nama_pelanggan, r.regu, r.petugas, r.no_ba].join(' ').toLowerCase().indexOf(kw) !== -1;
         });
-        document.getElementById('p2tlTableBody').innerHTML = rows.map(function (r) {
+        window._boFilteredP2tl = rows;
+        document.getElementById('p2tlTableBody').innerHTML = rows.map(function (r, idx) {
           var isR = String(r.tahap_p2tl || '').toUpperCase().indexOf('REAL') !== -1;
           return '<tr class="hover:bg-slate-50">' +
             '<td class="px-3 py-1.5 tabular text-slate-600">' + (r.tanggal || '-') + '</td>' +
@@ -1006,6 +1011,10 @@
             '<td class="px-3 py-1.5"><div class="font-semibold text-slate-800">' + (r.regu || '-') + '</div><div class="text-[10px] text-slate-500">' + (r.petugas || '-') + '</div></td>' +
             '<td class="px-3 py-1.5 text-right font-semibold tabular">' + Math.round(Number(r.kwh_kedapatan) || 0).toLocaleString('id-ID') + '</td>' +
             '<td class="px-3 py-1.5 text-right font-bold text-rose-700 tabular">' + fmtRp(r.rupiah_ts) + '</td>' +
+            '<td class="px-3 py-1.5 text-center whitespace-nowrap">' +
+              '<button type="button" class="bo-edit-p2tl px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold mr-1" data-idx="' + idx + '">Edit</button>' +
+              '<button type="button" class="bo-del-p2tl px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold" data-idx="' + idx + '">Hapus</button>' +
+            '</td>' +
           '</tr>';
         }).join('') || '<tr><td colspan="6" class="text-center py-6 text-slate-400">Tidak ada data P2TL sesuai filter.</td></tr>';
       }
@@ -1062,7 +1071,8 @@
           rows.forEach(function (r) { cnt[r.id_pelanggan] = (cnt[r.id_pelanggan] || 0) + 1; });
           rows = rows.filter(function (r) { return cnt[r.id_pelanggan] > 1; });
         }
-        document.getElementById('ggnTableBody').innerHTML = rows.map(function (g) {
+        window._boFilteredGgn = rows;
+        document.getElementById('ggnTableBody').innerHTML = rows.map(function (g, idx) {
           var isL = String(g.status_tl || '').toLowerCase().indexOf('langsung') !== -1;
           return '<tr class="hover:bg-slate-50">' +
             '<td class="px-3 py-1.5 tabular text-slate-600">' + (g.tanggal || '-') + '</td>' +
@@ -1071,6 +1081,10 @@
             '<td class="px-3 py-1.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' + (isL ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700') + '">' + (g.status_tl || '-') + '</span></td>' +
             '<td class="px-3 py-1.5 font-mono text-[11px]">' + (g.no_meter_baru || '-') + '</td>' +
             '<td class="px-3 py-1.5 text-slate-700">' + (g.petugas || '-') + '</td>' +
+            '<td class="px-3 py-1.5 text-center whitespace-nowrap">' +
+              '<button type="button" class="bo-edit-ggn px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold mr-1" data-idx="' + idx + '">Edit</button>' +
+              '<button type="button" class="bo-del-ggn px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold" data-idx="' + idx + '">Hapus</button>' +
+            '</td>' +
           '</tr>';
         }).join('') || '<tr><td colspan="6" class="text-center py-6 text-slate-400">Tidak ada data Ganti Meter sesuai filter.</td></tr>';
       }
@@ -1470,7 +1484,7 @@
         renderGudangPage();
       });
       if (document.getElementById('gudangColsSelect')) document.getElementById('gudangColsSelect').addEventListener('change', function () { state.gudangCols = Number(this.value) || 5; renderGudangPage(); });
-      window.state = state; window.renderGudangPage = renderGudangPage;
+      window.state = state; window.renderGudangPage = renderGudangPage; window.renderP2tlPage = renderP2tlPage; window.renderGangguanPage = renderGangguanPage;
       document.getElementById('gudangFindInput').addEventListener('input', function () {
         var q = this.value.trim().toLowerCase();
         if (!q) { state.gudangHighlightId = null; renderGudangPage(); return; }
@@ -1641,7 +1655,7 @@
     })();
   </script>
 
-  <!-- MODAL INSERT DUS / NOMET SUPER (BACKOFFICE PC v2.3.4) -->
+  <!-- MODAL INSERT DUS / NOMET SUPER (BACKOFFICE PC v2.3.5) -->
   <div id="boInsertNometModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden text-xs">
       <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
@@ -1916,6 +1930,297 @@
             finally { bBak.disabled = false; bBak.textContent = 'Backup Sekarang (Supabase -> Sheets)'; }
           };
         }
+      });
+    })();
+  </script>
+
+  <!-- FULL-SCREEN LOGIN GATE BACKOFFICE v2.3.5 -->
+  <div id="boLoginGate" class="fixed inset-0 z-[90] flex items-center justify-center p-4" style="background:linear-gradient(135deg,#002b54 0%,#005792 60%,#0077b6 100%);">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden text-xs">
+      <div class="bg-slate-900 text-white px-5 py-4 text-center">
+        <div class="text-amber-400 font-extrabold text-[11px] tracking-widest uppercase">PLN ULP Pelabuhan Ratu</div>
+        <h2 class="text-base font-extrabold mt-0.5">PFA Backoffice &amp; Command Center</h2>
+        <p class="text-[11px] text-slate-300 mt-0.5">Masuk menggunakan akun Admin / Manajer / SPV</p>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Username</label>
+          <input id="boLoginUser" type="text" placeholder="Username Admin" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Password</label>
+          <input id="boLoginPass" type="password" placeholder="••••••••" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">URL GAS WebApp Endpoint</label>
+          <input id="boLoginGasUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-[11px] font-mono">
+        </div>
+        <div id="boLoginErr" class="hidden p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-[11px]"></div>
+        <button id="boLoginSubmitBtn" type="button" class="w-full py-2.5 rounded-lg bg-[#005792] hover:bg-[#003f6b] text-white font-bold text-xs shadow">Masuk ke Backoffice</button>
+        <button id="boLoginDemoBtn" type="button" class="w-full py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold text-[11px]">Masuk Mode Demo (Tanpa Server)</button>
+        <div class="text-center text-[10px] text-slate-400 pt-1">Pengembang: JODI SETIAWAN — PLN ULP Pelabuhan Ratu</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT DATA LAPORAN PETUGAS (P2TL & GANGGUAN) -->
+  <div id="boEditReportModal" class="fixed inset-0 bg-slate-900/60 z-[80] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden text-xs">
+      <div class="bg-[#005792] text-white px-4 py-3 flex items-center justify-between">
+        <h3 id="boEditRepTitle" class="font-bold text-sm">Edit Data Laporan Petugas</h3>
+        <button id="boEditRepClose" type="button" class="text-white/80 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <div id="boEditRepBody" class="p-4 space-y-2.5"></div>
+      <div class="px-4 py-3 bg-slate-50 border-t flex justify-end gap-2">
+        <button id="boEditRepCancel" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">Batal</button>
+        <button id="boEditRepSave" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var SESS_KEY = 'pfa_bo_session_v1';
+      var editCtx = null;
+
+      function getSess() {
+        try { return JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch (e) { return null; }
+      }
+      function setSess(s) {
+        if (s) localStorage.setItem(SESS_KEY, JSON.stringify(s));
+        else localStorage.removeItem(SESS_KEY);
+      }
+
+      async function boGasReq(payload) {
+        var url = (document.getElementById('setGasUrl') && document.getElementById('setGasUrl').value.trim()) ||
+                  (document.getElementById('boLoginGasUrl') && document.getElementById('boLoginGasUrl').value.trim()) ||
+                  localStorage.getItem('pfa_bo_gas_url') || '';
+        if (!url) throw new Error('URL GAS WebApp Endpoint belum diisi.');
+        localStorage.setItem('pfa_bo_gas_url', url);
+        var s = getSess();
+        if (s && s.token && !payload.sessionToken) payload.sessionToken = s.token;
+        if (s && s.user && !payload.adminRole) payload.adminRole = s.user.role;
+        var resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+        return await resp.json();
+      }
+
+      function applySessionUi() {
+        var s = getSess();
+        var gate = document.getElementById('boLoginGate');
+        var pill = document.getElementById('boUserPill');
+        if (s && s.user) {
+          if (gate) gate.classList.add('hidden');
+          if (pill) {
+            pill.textContent = (s.user.nama || s.user.username || 'Admin') + ' (' + (s.user.role || 'ADMIN') + ')';
+            pill.classList.remove('hidden');
+          }
+        } else {
+          if (gate) gate.classList.remove('hidden');
+          var savedGas = localStorage.getItem('pfa_bo_gas_url') || '';
+          if (document.getElementById('boLoginGasUrl') && savedGas) document.getElementById('boLoginGasUrl').value = savedGas;
+        }
+      }
+
+      function openEditModal(type, row) {
+        editCtx = { type: type, row: row };
+        var modal = document.getElementById('boEditReportModal');
+        var body = document.getElementById('boEditRepBody');
+        var title = document.getElementById('boEditRepTitle');
+        if (type === 'p2tl') {
+          title.textContent = 'Edit Laporan P2TL — ' + (row.id_pelanggan || '-');
+          body.innerHTML =
+            '<div class="grid grid-cols-2 gap-2">' +
+              '<div><label class="block font-bold text-slate-600 mb-1">Tahap</label><select id="erTahap" class="w-full px-2 py-1.5 rounded border"><option value="POTENSI"' + (String(row.tahap_p2tl || '').toUpperCase().indexOf('REAL') === -1 ? ' selected' : '') + '>POTENSI</option><option value="REALISASI"' + (String(row.tahap_p2tl || '').toUpperCase().indexOf('REAL') !== -1 ? ' selected' : '') + '>REALISASI</option></select></div>' +
+              '<div><label class="block font-bold text-slate-600 mb-1">Golongan</label><input id="erGol" value="' + (row.golongan_pelanggaran || row.golongan || 'P2') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
+              '<div><label class="block font-bold text-slate-600 mb-1">kWh Kedapatan</label><input id="erKwh" type="number" value="' + (Number(row.kwh_kedapatan) || 0) + '" class="w-full px-2 py-1.5 rounded border"></div>' +
+              '<div><label class="block font-bold text-slate-600 mb-1">Rupiah TS</label><input id="erRp" type="number" value="' + (Number(row.rupiah_ts) || 0) + '" class="w-full px-2 py-1.5 rounded border"></div>' +
+              '<div><label class="block font-bold text-slate-600 mb-1">Regu</label><input id="erRegu" value="' + (row.regu || '') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
+              '<div><label class="block font-bold text-slate-600 mb-1">Petugas</label><input id="erPetugas" value="' + (row.petugas || '') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
+            '</div>';
+        } else {
+          title.textContent = 'Edit Laporan Ganti Meter — ' + (row.id_pelanggan || '-');
+          body.innerHTML =
+            '<div class="grid grid-cols-2 gap-2">' +
+              '<div class="col-span-2"><label class="block font-bold text-slate-600 mb-1">Nama Pelanggan</label><input id="erNama" value="' + (row.nama_pelanggan || '') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
+              '<div><label class="block font-bold text-slate-600 mb-1">Status TL</label><input id="erStatus" value="' + (row.status_tl || '') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
+              '<div><label class="block font-bold text-slate-600 mb-1">Posko</label><input id="erPosko" value="' + (row.posko || '') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
+              '<div><label class="block font-bold text-slate-600 mb-1">No. Meter Baru</label><input id="erMtrBaru" value="' + (row.no_meter_baru || '') + '" class="w-full px-2 py-1.5 rounded border font-mono"></div>' +
+              '<div><label class="block font-bold text-slate-600 mb-1">Petugas</label><input id="erPetugas" value="' + (row.petugas || '') + '" class="w-full px-2 py-1.5 rounded border"></div>' +
+            '</div>';
+        }
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+      }
+
+      function closeEditModal() {
+        var modal = document.getElementById('boEditReportModal');
+        if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        editCtx = null;
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        applySessionUi();
+
+        var btnLogin = document.getElementById('boLoginSubmitBtn');
+        if (btnLogin) {
+          btnLogin.onclick = async function () {
+            var u = document.getElementById('boLoginUser').value.trim();
+            var p = document.getElementById('boLoginPass').value;
+            var g = document.getElementById('boLoginGasUrl').value.trim();
+            var errBox = document.getElementById('boLoginErr');
+            errBox.classList.add('hidden');
+            if (!u || !p || !g) {
+              errBox.textContent = 'Username, Password, dan URL GAS WebApp wajib diisi.';
+              errBox.classList.remove('hidden');
+              return;
+            }
+            btnLogin.disabled = true; btnLogin.textContent = 'Memverifikasi...';
+            try {
+              localStorage.setItem('pfa_bo_gas_url', g);
+              if (document.getElementById('setGasUrl')) document.getElementById('setGasUrl').value = g;
+              var r = await boGasReq({ action: 'login', username: u, password: p });
+              if (r && r.status === 'success' && r.user) {
+                var roleUp = String(r.user.role || '').toUpperCase();
+                if (roleUp.indexOf('ADMIN') === -1 && roleUp.indexOf('MANAJER') === -1 && roleUp.indexOf('SPV') === -1) {
+                  throw new Error('Akses Backoffice khusus Admin / Manajer / SPV.');
+                }
+                setSess({ user: r.user, token: r.sessionToken || r.user.role, mode: 'LIVE' });
+                applySessionUi();
+              } else {
+                throw new Error((r && r.message) || 'Username atau password salah.');
+              }
+            } catch (e) {
+              errBox.textContent = e.message || String(e);
+              errBox.classList.remove('hidden');
+            } finally {
+              btnLogin.disabled = false; btnLogin.textContent = 'Masuk ke Backoffice';
+            }
+          };
+        }
+
+        var btnDemo = document.getElementById('boLoginDemoBtn');
+        if (btnDemo) {
+          btnDemo.onclick = function () {
+            setSess({ user: { nama: 'Admin Demo', username: 'demo', role: 'ADMIN' }, token: 'DEMO', mode: 'DEMO' });
+            applySessionUi();
+          };
+        }
+
+        var btnLogout = document.getElementById('boLogoutBtn');
+        if (btnLogout) {
+          btnLogout.onclick = function () {
+            if (!window.confirm('Keluar (Logout) dari Backoffice PFA?')) return;
+            setSess(null);
+            applySessionUi();
+          };
+        }
+
+        document.getElementById('boEditRepClose').onclick = closeEditModal;
+        document.getElementById('boEditRepCancel').onclick = closeEditModal;
+
+        document.getElementById('boEditRepSave').onclick = async function () {
+          if (!editCtx) return;
+          var btn = this;
+          btn.disabled = true; btn.textContent = 'Menyimpan...';
+          try {
+            var s = getSess();
+            var isDemo = !s || s.mode === 'DEMO';
+            if (editCtx.type === 'p2tl') {
+              var upd = {
+                id: editCtx.row.id,
+                id_key: editCtx.row.id_key,
+                id_pelanggan: editCtx.row.id_pelanggan,
+                tahap_p2tl: document.getElementById('erTahap').value,
+                golongan_pelanggaran: document.getElementById('erGol').value.trim(),
+                kwh_kedapatan: Number(document.getElementById('erKwh').value) || 0,
+                rupiah_ts: Number(document.getElementById('erRp').value) || 0,
+                regu: document.getElementById('erRegu').value.trim(),
+                petugas: document.getElementById('erPetugas').value.trim()
+              };
+              if (!isDemo) {
+                var r = await boGasReq({ action: 'admin_edit_rekap_p2tl', data: upd });
+                if (!r || r.status !== 'success') throw new Error((r && r.message) || 'Gagal update P2TL.');
+              }
+              Object.assign(editCtx.row, upd);
+              if (typeof window.renderP2tlPage === 'function') window.renderP2tlPage();
+            } else {
+              var updG = {
+                id: editCtx.row.id,
+                id_key: editCtx.row.id_key,
+                id_pelanggan: editCtx.row.id_pelanggan,
+                nama_pelanggan: document.getElementById('erNama').value.trim(),
+                status_tl: document.getElementById('erStatus').value.trim(),
+                posko: document.getElementById('erPosko').value.trim(),
+                no_meter_baru: document.getElementById('erMtrBaru').value.trim(),
+                petugas: document.getElementById('erPetugas').value.trim()
+              };
+              if (!isDemo) {
+                var rG = await boGasReq({ action: 'admin_edit_rekap_gangguan', data: updG });
+                if (!rG || rG.status !== 'success') throw new Error((rG && rG.message) || 'Gagal update Gangguan.');
+              }
+              Object.assign(editCtx.row, updG);
+              if (typeof window.renderGangguanPage === 'function') window.renderGangguanPage();
+            }
+            closeEditModal();
+            alert('Perubahan data laporan berhasil disimpan!');
+          } catch (e) {
+            alert(e.message || e);
+          } finally {
+            btn.disabled = false; btn.textContent = 'Simpan Perubahan';
+          }
+        };
+
+        // Delegated click handlers for Edit & Hapus buttons in P2TL & Gangguan tables
+        document.body.addEventListener('click', async function (ev) {
+          var ep = ev.target.closest('.bo-edit-p2tl');
+          if (ep) {
+            var row = (window._boFilteredP2tl || [])[Number(ep.getAttribute('data-idx'))];
+            if (row) openEditModal('p2tl', row);
+            return;
+          }
+          var dp = ev.target.closest('.bo-del-p2tl');
+          if (dp) {
+            var rowD = (window._boFilteredP2tl || [])[Number(dp.getAttribute('data-idx'))];
+            if (!rowD || !window.confirm('Hapus laporan P2TL ' + (rowD.id_pelanggan || '') + ' (' + (rowD.nama_pelanggan || '') + ')?')) return;
+            try {
+              var s = getSess();
+              if (s && s.mode !== 'DEMO') {
+                var r = await boGasReq({ action: 'admin_delete_rekap_p2tl', id: rowD.id, id_key: rowD.id_key, idpel: rowD.id_pelanggan });
+                if (!r || r.status !== 'success') throw new Error((r && r.message) || 'Gagal menghapus.');
+              }
+              if (window.state && Array.isArray(window.state.p2tl)) {
+                var i0 = window.state.p2tl.indexOf(rowD);
+                if (i0 !== -1) window.state.p2tl.splice(i0, 1);
+              }
+              if (typeof window.renderP2tlPage === 'function') window.renderP2tlPage();
+              alert('Laporan P2TL dihapus.');
+            } catch (e) { alert(e.message || e); }
+            return;
+          }
+          var eg = ev.target.closest('.bo-edit-ggn');
+          if (eg) {
+            var rowG = (window._boFilteredGgn || [])[Number(eg.getAttribute('data-idx'))];
+            if (rowG) openEditModal('gangguan', rowG);
+            return;
+          }
+          var dg = ev.target.closest('.bo-del-ggn');
+          if (dg) {
+            var rowGd = (window._boFilteredGgn || [])[Number(dg.getAttribute('data-idx'))];
+            if (!rowGd || !window.confirm('Hapus laporan Gangguan ' + (rowGd.id_pelanggan || '') + ' (' + (rowGd.nama_pelanggan || '') + ')?')) return;
+            try {
+              var s2 = getSess();
+              if (s2 && s2.mode !== 'DEMO') {
+                var r2 = await boGasReq({ action: 'admin_delete_rekap_gangguan', id: rowGd.id, id_key: rowGd.id_key, idpel: rowGd.id_pelanggan });
+                if (!r2 || r2.status !== 'success') throw new Error((r2 && r2.message) || 'Gagal menghapus.');
+              }
+              if (window.state && Array.isArray(window.state.gangguan)) {
+                var i1 = window.state.gangguan.indexOf(rowGd);
+                if (i1 !== -1) window.state.gangguan.splice(i1, 1);
+              }
+              if (typeof window.renderGangguanPage === 'function') window.renderGangguanPage();
+              alert('Laporan Gangguan dihapus.');
+            } catch (e) { alert(e.message || e); }
+          }
+        });
       });
     })();
   </script>
