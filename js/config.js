@@ -7,8 +7,8 @@
 
   var PFA_BO_CONFIG = {
     APP_NAME: 'PFA Backoffice Pro',
-    APP_VERSION: '3.0.0',
-    APP_MOBILE_VERSION: '2.4.2',
+    APP_VERSION: '3.0.1',
+    APP_MOBILE_VERSION: '2.4.3',
     UNIT_NAME: 'PT PLN (Persero) — ULP Pelabuhan Ratu',
     UNIT_PARENT: 'UP3 Sukabumi • UID Jawa Barat',
     DEVELOPER: 'JODI SETIAWAN — PLN ULP Pelabuhan Ratu',
@@ -17,7 +17,7 @@
     AUTO_REFRESH_MS: 60000, // 60 detik auto-refresh live
 
     // Diisi otomatis oleh PASANG_BACKOFFICE_PRO_v3.0.bat dari www/pfa-config.js
-    GAS_API_URL: '__PFA_GAS_API_URL__',
+    GAS_API_URL: 'https://script.google.com/macros/s/AKfycbwaqwRMeiqZ8sjHj_AD62hTH9sWLdnOCp5XoUUcrzn7c6zCuPN0jKz0sDYMpwkrIRqzCw/exec',
 
     STORAGE_KEYS: {
       SESSION: 'pfa_bo_session_v3',

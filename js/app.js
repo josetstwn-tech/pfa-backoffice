@@ -138,13 +138,15 @@
     }
   }
 
-  function applyTheme(theme) {
+  function applyTheme(theme, skipRender) {
     var isDark = theme === 'dark';
     document.documentElement.classList.toggle('dark', isDark);
     localStorage.setItem(CFG.STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
     var tb = document.getElementById('btnToggleTheme');
     if (tb) tb.textContent = isDark ? '☀️ Light' : '🌙 Dark';
-    if (state.activePage === 'dashboard') PAGES.renderDashboard(state);
+    if (!skipRender && API.getSession() && state.activePage === 'dashboard') {
+      try { PAGES.renderDashboard(state); } catch (e) {}
+    }
   }
 
   function openCmdPalette() {
@@ -231,30 +233,60 @@
   }
 
   function bindEvents() {
-    // Login form
-    var loginForm = document.getElementById('boLoginForm');
-    if (loginForm) {
-      loginForm.onsubmit = async function (ev) {
-        ev.preventDefault();
-        var u = (document.getElementById('loginUser').value || '').trim();
-        var p = (document.getElementById('loginPass').value || '').trim();
-        var err = document.getElementById('loginErrMsg');
-        var btn = document.getElementById('btnLoginSubmit');
-        if (!u || !p) { if (err) { err.textContent = 'Username dan password wajib diisi.'; err.classList.remove('hidden'); } return; }
-        if (btn) { btn.disabled = true; btn.textContent = 'Memverifikasi...'; }
-        if (err) err.classList.add('hidden');
+    // Login form (anti-reload + dukungan URL GAS manual jika belum tertanam)
+    var loginGasWrap = document.getElementById('loginGasWrap');
+    var loginGasInp = document.getElementById('loginGasUrl');
+    var btnTogGas = document.getElementById('btnToggleLoginGas');
+    if (btnTogGas && loginGasWrap) {
+      btnTogGas.onclick = function () { loginGasWrap.classList.toggle('hidden'); };
+    }
+    var curGas = API.getGasUrl();
+    if (loginGasInp && curGas) loginGasInp.value = curGas;
+    if (!curGas && loginGasWrap) loginGasWrap.classList.remove('hidden');
+
+    async function doLoginSubmit(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      var u = (document.getElementById('loginUser').value || '').trim();
+      var p = (document.getElementById('loginPass').value || '').trim();
+      var gManual = loginGasInp ? String(loginGasInp.value || '').trim() : '';
+      if (gManual && gManual.indexOf('https://script.google.com/') === 0) {
+        API.setGasUrl(gManual);
+      }
+      var err = document.getElementById('loginErrMsg');
+      var btn = document.getElementById('btnLoginSubmit');
+      if (!u || !p) {
+        if (err) { err.textContent = 'Username dan password wajib diisi.'; err.classList.remove('hidden'); }
+        return false;
+      }
+      if (!API.getGasUrl()) {
+        if (loginGasWrap) loginGasWrap.classList.remove('hidden');
+        if (err) { err.textContent = 'URL GAS Web App belum diisi. Tempel URL /exec GAS di kotak atas lalu klik Masuk.'; err.classList.remove('hidden'); }
+        return false;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Memverifikasi...'; }
+      if (err) err.classList.add('hidden');
+      try {
         var res = await API.loginLive(u, p);
-        if (btn) { btn.disabled = false; btn.textContent = 'Masuk ke Command Center'; }
         if (!res.ok) {
-          if (err) { err.textContent = res.message; err.classList.remove('hidden'); }
-          return;
+          if (err) { err.textContent = res.message || 'Login gagal.'; err.classList.remove('hidden'); }
+          return false;
         }
         addAudit('LOGIN', 'AUTH', 'Masuk sebagai ' + res.session.username + ' (' + res.session.role + ')');
         applySessionUI();
         refreshLive(false);
         startAutoRefresh();
-      };
+      } catch (eL) {
+        if (err) { err.textContent = 'Error login: ' + String(eL && eL.message ? eL.message : eL); err.classList.remove('hidden'); }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Masuk ke Command Center'; }
+      }
+      return false;
     }
+
+    var loginForm = document.getElementById('boLoginForm');
+    if (loginForm) loginForm.onsubmit = doLoginSubmit;
+    var btnLoginSub = document.getElementById('btnLoginSubmit');
+    if (btnLoginSub) btnLoginSub.onclick = doLoginSubmit;
 
     // Logout
     var btnOut = document.getElementById('btnLogout');
@@ -551,8 +583,7 @@
   }
 
   function init() {
-    // Restore theme & sidebar state
-    applyTheme(localStorage.getItem(CFG.STORAGE_KEYS.THEME) || 'light');
+    try { applyTheme(localStorage.getItem(CFG.STORAGE_KEYS.THEME) || 'light', true); } catch (e) {}
     if (localStorage.getItem(CFG.STORAGE_KEYS.SIDEBAR_COLLAPSED) === '1') {
       var sb = document.getElementById('boSidebar');
       if (sb) sb.classList.add('collapsed');

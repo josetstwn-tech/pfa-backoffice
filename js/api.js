@@ -10,8 +10,8 @@
 
   function getGasUrl() {
     var saved = localStorage.getItem(CFG.STORAGE_KEYS.GAS_URL) || '';
-    if (saved && saved.indexOf('https://script.google.com/') === 0) return saved.trim();
-    if (CFG.GAS_API_URL && CFG.GAS_API_URL.indexOf('https://script.google.com/') === 0) {
+    if (saved && saved.indexOf('https://script.google.com/macros/s/') === 0) return saved.trim();
+    if (CFG.GAS_API_URL && CFG.GAS_API_URL.indexOf('https://script.google.com/macros/s/') === 0) {
       return CFG.GAS_API_URL.trim();
     }
     return '';
