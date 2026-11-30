@@ -191,7 +191,7 @@
     box.innerHTML = rows.map(function (s) {
       return '<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">' +
         '<div><strong>' + U.esc(s.no_agenda || '-') + '</strong> • ' + U.esc(s.pengirim || s.asal_surat || '-') + ' <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">' + U.esc(s.status || 'MENUNGGU_ADMIN') + '</span>' +
-        '<div class="text-[11px] text-slate-500 mt-0.5">' + U.esc(s.perihal || '-') + (s.disposisi_ke ? (' • Disposisi: ' + U.esc(s.disposisi_ke)) : '') + '</div></div>' +
+        '<div class="text-[11px] text-slate-500 mt-0.5">' + U.esc(s.perihal || '-') + (s.ditujukan_kepada ? (' • Disposisi: ' + U.esc(s.ditujukan_kepada)) : '') + '</div></div>' +
         '<div class="flex gap-1.5">' +
           '<button type="button" class="f1-srt-act px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold" data-na="' + U.esc(s.no_agenda) + '" data-st="DIDISPOSISIKAN">Disposisi</button>' +
           '<button type="button" class="f1-srt-act px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold" data-na="' + U.esc(s.no_agenda) + '" data-st="SELESAI">Selesai</button>' +

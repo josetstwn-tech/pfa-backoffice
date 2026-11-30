@@ -178,8 +178,8 @@
       fetchSupaJson('rekap_pengukuran_ringkas?select=*&order=tanggal.desc,id.desc&limit=600', 'GET').catch(function () { return null; }),
       fetchSupaJson('rpc/pfa_admin_list_users', 'POST', {}).catch(function () { return null; }),
       fetchSupaJson('rpc/pfa_get_db_stats', 'POST', {}).catch(function () { return null; }),
-      fetchSupaAllPaged('gudang_meter_mentah?select=*&status=eq.TERSEDIA&order=created_at.desc').catch(function () { return null; }),
-      fetchSupaJson('gudang_permintaan_posko?select=*&order=created_at.desc&limit=200', 'GET').catch(function () { return null; }),
+      fetchSupaAllPaged('gudang_meter_mentah?select=*&status=eq.TERSEDIA&order=id.desc').catch(function () { return null; }),
+      fetchSupaJson('log_keluar_meter_mentah?select=*&order=created_at.desc&limit=200', 'GET').catch(function () { return null; }),
       fetchSupaJson('surat_masuk_security?select=*&order=created_at.desc&limit=200', 'GET').catch(function () { return null; })
     ]);
 
@@ -196,11 +196,11 @@
           id: a.id,
           noTrx: a.no_trx || a.id_key || ('TRX-' + a.id),
           tanggal: String(a.tanggal || a.created_at || '').slice(0, 16).replace('T', ' '),
-          posko: a.posko || a.regu || '-',
-          petugas: a.petugas || a.pemohon || '-',
+          posko: a.tujuan || a.posko || a.regu || '-',
+          petugas: a.penerima || a.operator || a.petugas || a.pemohon || '-',
           jenis: a.jenis_meter || a.jenis || 'PRABAYAR',
-          jumlah: Number(a.jumlah || a.qty) || 0,
-          status: String(a.status || 'MENUNGGU').toUpperCase(),
+          jumlah: Number(a.jumlah_unit || a.jumlah || a.qty) || 0,
+          status: String((a.approval_status === 'MENUNGGU_ADMIN' ? 'MENUNGGU' : (a.approval_status || a.status || 'MENUNGGU'))).toUpperCase(),
           daftarMeter: a.daftar_meter || a.no_meter_list || ''
         };
       });
