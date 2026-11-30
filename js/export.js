@@ -55,7 +55,7 @@
     var data = rows.map(function (r) {
       return [
         r.tanggal || '', r.tahap_p2tl || '', r.id_pelanggan || '', r.nama_pelanggan || '',
-        r.tarif_daya || '', r.golongan_pelanggaran || r.golongan || '', r.no_ba || '',
+        (r.tarif_daya || [r.tarif, r.daya_va].filter(Boolean).join(' / ')), r.golongan_pelanggaran || r.golongan || '', r.no_ba || '',
         Number(r.kwh_kedapatan) || 0, Math.round(Number(r.rupiah_ts) || 0),
         r.regu || '', r.petugas || '', r.gps || '', r.folder_drive || ''
       ];

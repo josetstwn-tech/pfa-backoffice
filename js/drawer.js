@@ -239,13 +239,19 @@
 
     var payload;
     if (type === 'p2tl') {
+      var thVal = document.getElementById('ed_tahap').value;
       payload = {
         action: 'admin_edit_rekap_p2tl',
-        id: r.id || '',
-        id_key: r.id_key || '',
-        idpel: r.id_pelanggan || '',
+        matchKey: {
+          id: r.id || '',
+          id_key: r.id_key || '',
+          idpel: r.id_pelanggan || '',
+          timestamp: r.tanggal || '',
+          no_ba: r.no_ba || ''
+        },
         updates: {
-          tahap_p2tl: document.getElementById('ed_tahap').value,
+          tahap: thVal,
+          tahap_p2tl: thVal,
           golongan: document.getElementById('ed_gol').value.trim(),
           kwh_kedapatan: Number(document.getElementById('ed_kwh').value) || 0,
           rupiah_ts: Number(document.getElementById('ed_rp').value) || 0,
@@ -256,9 +262,13 @@
     } else {
       payload = {
         action: 'admin_edit_rekap_gangguan',
-        id: r.id || '',
-        id_key: r.id_key || '',
-        idpel: r.id_pelanggan || '',
+        matchKey: {
+          id: r.id || '',
+          id_key: r.id_key || '',
+          idpel: r.id_pelanggan || '',
+          timestamp: r.tanggal || '',
+          no_form_dg: r.no_form_dg || ''
+        },
         updates: {
           status_tl: document.getElementById('ed_status').value,
           no_meter_baru: document.getElementById('ed_mb').value.trim(),
