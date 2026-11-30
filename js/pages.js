@@ -122,8 +122,10 @@
     // Ranking Regu P2TL Table
     var rankReguEl = document.getElementById('dashRankRegu');
     if (rankReguEl) {
-      rankReguEl.innerHTML = rLabels.slice(0, 8).map(function (k, idx) {
+      var totRealR = 0, totPotR = 0, totKwhR = 0, totRpR = 0;
+      var rowsHtml = rLabels.map(function (k, idx) {
         var m = reguMap[k];
+        totRealR += m.realCnt; totPotR += m.potCnt; totKwhR += m.realKwh; totRpR += m.rp;
         return '<tr>' +
           '<td class="px-3 py-2 font-bold text-slate-400 tabular">#' + (idx + 1) + '</td>' +
           '<td class="px-3 py-2 font-bold">' + U.escH(k) + '</td>' +
@@ -132,7 +134,18 @@
           '<td class="px-3 py-2 text-right tabular font-semibold">' + U.fmtNum(m.realKwh) + '</td>' +
           '<td class="px-3 py-2 text-right tabular font-bold text-rose-600">' + U.fmtRp(m.rp) + '</td>' +
         '</tr>';
-      }).join('') || '<tr><td colspan="6" class="text-center py-5 text-slate-400">Belum ada data P2TL pada periode ini.</td></tr>';
+      }).join('');
+      if (rLabels.length) {
+        rowsHtml += '<tr class="bg-slate-50 dark:bg-slate-800/70 font-extrabold border-t-2 border-slate-200 dark:border-slate-700">' +
+          '<td class="px-3 py-2 text-slate-500">Σ</td>' +
+          '<td class="px-3 py-2">TOTAL (' + rLabels.length + ' Regu)</td>' +
+          '<td class="px-3 py-2 text-right tabular text-emerald-700">' + totRealR + '</td>' +
+          '<td class="px-3 py-2 text-right tabular text-amber-700">' + totPotR + '</td>' +
+          '<td class="px-3 py-2 text-right tabular">' + U.fmtNum(totKwhR) + '</td>' +
+          '<td class="px-3 py-2 text-right tabular text-rose-700">' + U.fmtRp(totRpR) + '</td>' +
+        '</tr>';
+      }
+      rankReguEl.innerHTML = rowsHtml || '<tr><td colspan="6" class="text-center py-5 text-slate-400">Belum ada data P2TL pada periode ini.</td></tr>';
     }
 
     // Pending Action Queue
@@ -353,17 +366,21 @@
     var list = state.gudangRaw.filter(function (m) {
       if (jenis !== 'ALL' && String(m.jenis_meter || m.jenis || '').toUpperCase().indexOf(jenis) === -1) return false;
       if (!kw) return true;
-      return [m.no_meter, m.no_dus, m.palet_nama, m.status, m.jenis_meter].join(' ').toLowerCase().indexOf(kw) !== -1;
+      return [m.no_meter, m.no_dus, m.palet_nama || m.palet, m.status, m.jenis || m.jenis_meter].join(' ').toLowerCase().indexOf(kw) !== -1;
     });
 
-    var tersedia = state.gudangRaw.filter(function (m) { return String(m.status || 'TERSEDIA').toUpperCase() === 'TERSEDIA'; }).length;
-    var prb = state.gudangRaw.filter(function (m) { return String(m.status || 'TERSEDIA').toUpperCase() === 'TERSEDIA' && String(m.jenis_meter || '').toUpperCase().indexOf('PRA') !== -1; }).length;
+    var availList = state.gudangRaw.filter(function (m) { return String(m.status || 'TERSEDIA').toUpperCase() === 'TERSEDIA'; });
+    var tersedia = availList.length;
+    var dusUniq = {};
+    availList.forEach(function (m) { if (m.no_dus) dusUniq[String(m.no_dus).trim().toUpperCase()] = true; });
+    var jmlDus = Object.keys(dusUniq).length;
+    var prb = availList.filter(function (m) { return String(m.jenis || m.jenis_meter || '').toUpperCase().indexOf('PRA') !== -1; }).length;
     var psk = tersedia - prb;
 
     var sumEl = document.getElementById('gudangSummaryBar');
     if (sumEl) {
       sumEl.innerHTML =
-        '<div class="bo-card p-3"><div class="text-[10px] font-bold text-slate-400 uppercase">Total Tersedia</div><div class="text-xl font-extrabold text-sky-600 tabular mt-0.5">' + U.fmtNum(tersedia) + '</div></div>' +
+        '<div class="bo-card p-3"><div class="text-[10px] font-bold text-slate-400 uppercase">Total Tersedia</div><div class="text-xl font-extrabold text-sky-600 tabular mt-0.5">' + U.fmtNum(tersedia) + ' <span class="text-xs font-bold text-slate-400">(' + jmlDus + ' dus)</span></div></div>' +
         '<div class="bo-card p-3"><div class="text-[10px] font-bold text-slate-400 uppercase">Prabayar</div><div class="text-xl font-extrabold text-emerald-600 tabular mt-0.5">' + U.fmtNum(prb) + '</div></div>' +
         '<div class="bo-card p-3"><div class="text-[10px] font-bold text-slate-400 uppercase">Pascabayar</div><div class="text-xl font-extrabold text-indigo-600 tabular mt-0.5">' + U.fmtNum(psk) + '</div></div>' +
         '<div class="bo-card p-3"><div class="text-[10px] font-bold text-slate-400 uppercase">Antrean Persetujuan</div><div class="text-xl font-extrabold text-amber-600 tabular mt-0.5">' + state.approvals.filter(function (a) { return a.status === 'MENUNGGU'; }).length + '</div></div>';
@@ -391,8 +408,8 @@
         return '<tr>' +
           '<td class="px-3 py-2 font-mono text-xs font-bold">' + U.escH(m.no_meter) + '</td>' +
           '<td class="px-3 py-2 text-xs">' + U.escH(m.no_dus) + '</td>' +
-          '<td class="px-3 py-2 text-xs">' + U.escH(m.palet_nama || 'PALET-1') + ' (L' + (m.lapis || 1) + '/K' + (m.kolom || 1) + ')</td>' +
-          '<td class="px-3 py-2 text-xs">' + U.escH(m.jenis_meter || '-') + ' ' + U.escH(m.fasa || '') + '</td>' +
+          '<td class="px-3 py-2 text-xs">' + U.escH(m.palet_nama || m.palet || 'PALET 1') + ' (L' + (m.posisi_lapis || m.lapis || 1) + '/K' + (m.posisi_kolom || m.kolom || 1) + ')</td>' +
+          '<td class="px-3 py-2 text-xs">' + U.escH(m.jenis || m.jenis_meter || '-') + ' ' + U.escH(m.fasa || '') + '</td>' +
           '<td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold ' + stCls + '">' + U.escH(st) + '</span></td>' +
         '</tr>';
       }).join('') || '<tr><td colspan="5" class="text-center py-6 text-slate-400 text-xs">Belum ada stok nomor meter di tabel gudang_meter_mentah.</td></tr>';

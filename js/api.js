@@ -100,19 +100,60 @@
     return cur;
   }
 
+  async function fetchSupaAllPaged(basePath) {
+    var out = [];
+    var pageSize = 1000;
+    for (var pg = 0; pg < 8; pg++) {
+      var sep = basePath.indexOf('?') !== -1 ? '&' : '?';
+      var rows = await fetchSupaJson(basePath + sep + 'limit=' + pageSize + '&offset=' + (pg * pageSize), 'GET');
+      if (!Array.isArray(rows) || !rows.length) break;
+      out = out.concat(rows);
+      if (rows.length < pageSize) break;
+    }
+    return out;
+  }
+
   async function loginLive(username, password) {
-    var res = await callGas({
-      action: 'login',
-      username: String(username || '').trim(),
-      password: String(password || '').trim()
-    });
+    var uClean = String(username || '').trim();
+    var pClean = String(password || '').trim();
+    // 1. Jalur SUPER CEPAT (<0.4s): Direct Supabase RPC pfa_login_direct (tanpa tunggu GAS!)
+    try {
+      var cfg = getSupaCfg();
+      if (cfg && cfg.url && cfg.key) {
+        var sbRes = await fetchSupaJson('rpc/pfa_login_direct', 'POST', {
+          p_username: uClean,
+          p_password_plain: pClean
+        });
+        if (sbRes && sbRes.ok && sbRes.user) {
+          var su = sbRes.user;
+          var sessFast = {
+            username: su.username || uClean,
+            nama: su.nama || su.username || uClean,
+            role: String(su.role || 'ADMIN').toUpperCase(),
+            regu: su.regu || '',
+            sessionToken: 'sb_direct_' + Date.now()
+          };
+          setSession(sessFast);
+          return { ok: true, session: sessFast };
+        }
+        if (sbRes && sbRes.reason === 'INACTIVE') {
+          return { ok: false, message: sbRes.message || 'Akun Anda nonaktif.' };
+        }
+        if (sbRes && sbRes.ok === false && sbRes.reason !== 'NOT_FOUND') {
+          return { ok: false, message: sbRes.message || 'Username atau password salah.' };
+        }
+      }
+    } catch (eSbLogin) {}
+
+    // 2. Fallback GAS (hanya jika konfigurasi Supabase belum tersimpan di browser)
+    var res = await callGas({ action: 'login', username: uClean, password: pClean });
     if (!res || res.status !== 'success') {
       return { ok: false, message: (res && res.message) || 'Username atau password salah.' };
     }
     var u = res.user || res.data || {};
     var sess = {
-      username: u.username || username,
-      nama: u.nama || u.username || username,
+      username: u.username || uClean,
+      nama: u.nama || u.username || uClean,
       role: String(u.role || 'ADMIN').toUpperCase(),
       regu: u.regu || '',
       sessionToken: res.sessionToken || u.sessionToken || ''
@@ -137,7 +178,7 @@
       fetchSupaJson('rekap_pengukuran_ringkas?select=*&order=tanggal.desc,id.desc&limit=600', 'GET').catch(function () { return null; }),
       fetchSupaJson('rpc/pfa_admin_list_users', 'POST', {}).catch(function () { return null; }),
       fetchSupaJson('rpc/pfa_get_db_stats', 'POST', {}).catch(function () { return null; }),
-      fetchSupaJson('gudang_meter_mentah?select=*&order=created_at.desc&limit=1000', 'GET').catch(function () { return null; }),
+      fetchSupaAllPaged('gudang_meter_mentah?select=*&status=eq.TERSEDIA&order=created_at.desc').catch(function () { return null; }),
       fetchSupaJson('gudang_permintaan_posko?select=*&order=created_at.desc&limit=200', 'GET').catch(function () { return null; }),
       fetchSupaJson('surat_masuk_security?select=*&order=created_at.desc&limit=200', 'GET').catch(function () { return null; })
     ]);
